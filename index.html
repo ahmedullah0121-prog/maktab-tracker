@@ -108,8 +108,29 @@ label{display:block;margin-bottom:16px}
 @media(max-width:420px){header button{padding:8px 9px;font-size:14px}header div div{gap:5px}header .in{gap:10px}header img{width:96px}}
 </style>
 <div id="gate"><div class="logo"><img id="gLogo" alt="As-Suffa Education"></div><div><h1 id="gT">Loading…</h1><p id="gM" class="err" role="alert" hidden></p>
-<form id="login" hidden><label><b>Email</b><input id="lE" type="email" autocomplete="username" required></label><label><b>Password</b><input id="lP" type="password" autocomplete="current-password" required></label><button class="pri" id="lB">Sign in</button></form><button id="gOut" hidden>Sign out</button></div></div>
-<dialog id="acc" aria-labelledby="accT"><div class="dh"><h2 id="accT">Account</h2><button id="accX">Close</button></div><div class="db"><p id="accW"></p><form id="pwF"><label><b>New password (at least 10 characters)</b><input id="pw1" type="password" autocomplete="new-password" minlength="10" maxlength="72" required></label><button id="pwB">Change password</button></form><p id="accM" role="status"></p><button id="out" style="margin-top:8px">Sign out</button><div id="adm" hidden><h3 style="font-size:19px;margin:28px 0 8px">Teachers</h3><p class="hint" style="margin-top:0">Approve new logins here. Choose a class at the top of the main screen to open it.</p><div id="tl"></div></div></div></dialog>
+<form id="login" hidden><label><b>Email</b><input id="lE" type="email" autocomplete="username" required></label><label><b>Password</b><input id="lP" type="password" autocomplete="current-password" required></label><button class="pri" id="lB">Sign in</button><button type="button" id="toF">Forgot password?</button><button type="button" id="toS">Create a teacher account</button></form>
+<form id="fF" hidden><p>Enter your email and we’ll send you a link to choose a new password.</p><label><b>Email</b><input id="fE" type="email" autocomplete="username" required></label><button class="pri" id="fB">Send the link</button><button type="button" class="back">Back to sign in</button></form>
+<form id="sF" hidden><label><b>Your name</b><input id="sN" autocomplete="name" maxlength="80" required></label><label><b>Email</b><input id="sE" type="email" autocomplete="username" required></label><label><b>Password (at least 10 characters)</b><input id="sP" type="password" autocomplete="new-password" minlength="10" maxlength="72" required></label><button class="pri" id="sB">Create account</button><button type="button" class="back">Back to sign in</button></form>
+<form id="nF" hidden><label><b>New password (at least 10 characters)</b><input id="nP" type="password" autocomplete="new-password" minlength="10" maxlength="72" required></label><button class="pri" id="nB">Save new password</button></form>
+<div id="sent" hidden><button type="button" id="again">Send the email again</button><button type="button" class="back">Back to sign in</button></div><button id="gOut" hidden>Sign out</button></div></div>
+<style>
+#wel{width:100%;max-width:none;height:100dvh;max-height:none;border-radius:0;background:#9c182f;color:#fff;margin:0;overflow-y:auto}
+#wel .logo{background:#fff;text-align:center;padding:32px 20px;flex:none}
+#wel .logo img{width:220px;max-width:70%;height:auto}
+#wel .w{width:100%;max-width:640px;margin:auto;padding:32px 24px}
+#wel p{font-size:19px;margin:0 0 14px;overflow-wrap:anywhere;white-space:pre-line}
+#wel h2{font-size:clamp(34px,9vw,52px);margin:0 0 20px;overflow-wrap:anywhere;line-height:1.08}
+#wel .bar{display:grid;grid-template-columns:1fr 1.15fr 1fr;gap:8px;margin:28px 0}
+#wel .bar i{height:12px;background:#fff}
+#wel .bar i:nth-child(1){clip-path:polygon(0 0,100% 0,calc(100% - 6px) 50%,100% 100%,0 100%)}
+#wel .bar i:nth-child(2){clip-path:polygon(6px 0,calc(100% - 6px) 0,100% 50%,calc(100% - 6px) 100%,6px 100%,0 50%)}
+#wel .bar i:nth-child(3){clip-path:polygon(0 0,100% 0,100% 100%,0 100%,6px 50%)}
+#wel button{width:100%;min-height:54px;font-size:18px;background:#fff;color:#9c182f;border:0}
+#wel button:focus-visible{outline-color:#fff}
+.wf{margin-top:12px}.wf textarea{min-height:92px;resize:vertical}.wf label{margin-bottom:12px}
+</style>
+<dialog id="wel" aria-labelledby="welT"><div class="logo"><img id="wLogo" alt="As-Suffa Education"></div><div class="w"><p>Assalamu alaikum</p><h2 id="welT"></h2><p id="welM"></p><div class="bar" aria-hidden="true"><i></i><i></i><i></i></div><p id="welC"></p><button id="welGo">Open my class</button></div></dialog>
+<dialog id="acc" aria-labelledby="accT"><div class="dh"><h2 id="accT">Account</h2><button id="accX">Close</button></div><div class="db"><p id="accW"></p><form id="pwF"><label><b>New password (at least 10 characters)</b><input id="pw1" type="password" autocomplete="new-password" minlength="10" maxlength="72" required></label><button id="pwB">Change password</button></form><p id="accM" role="status"></p><div class="pick" style="margin-top:8px"><button id="seeW">See my welcome page</button><button id="out">Sign out</button></div><div id="adm" hidden><h3 style="font-size:19px;margin:28px 0 8px">Teachers</h3><p class="hint" style="margin-top:0">Approve new logins here. Choose a class at the top of the main screen to open it.</p><div id="tl"></div></div></div></dialog>
 <dialog id="kid" aria-labelledby="kidName"><div class="dh"><button id="prev" aria-label="Previous student">‹</button><h2 id="kidName"></h2><button id="next" aria-label="Next student">›</button><button id="kidX">Close</button></div><div class="tabs" role="tablist" id="tabs"></div><div class="db" id="kidB"><form id="form" novalidate></form><div id="hist"></div></div><div class="df" id="kidF"><button id="save">Save</button><button id="saveN" class="pri">Save, next child</button></div></dialog>
 <dialog id="cls" aria-labelledby="clsT"><div class="dh"><h2 id="clsT">Whole class</h2><button id="clsX">Close</button></div><div class="db"><form id="cform" novalidate></form></div><div class="df"><button id="csave" class="pri">Save for everyone ticked</button></div></dialog>
 <dialog id="man" aria-labelledby="manT"><div class="dh"><h2 id="manT">Students</h2><button id="manX">Close</button></div><div class="db"><form id="addF" class="stu"><input id="addN" aria-label="New student name" placeholder="New student name" maxlength="80"><button class="pri">Add</button></form><div id="manL"></div><h3 style="font-size:17px;margin:24px 0 8px">Backup</h3><p class="hint" style="margin-top:0">The backup file holds your class and all records. Keep it private.</p><div class="pick"><button type="button" id="bk">Save a backup</button><button type="button" id="rs">Load a backup</button></div><input type="file" id="rf" accept=".json,application/json" hidden><p class="err" id="rerr" role="alert" style="margin-top:12px" hidden></p></div></dialog>
@@ -124,14 +145,14 @@ window.store=(()=>{
   const D=new Map(),L=new Set();let me=null,owner=null,last='',team=[],bad=false,go,mem=null,polling=false;
   const started=new Promise(y=>go=y);
   const fire=()=>L.forEach(f=>f());
-  el('gLogo').src=document.querySelector('header img').src;
+  el('wLogo').src=el('gLogo').src=document.querySelector('header img').src;
 
   /* login */
   const get=()=>{try{return JSON.parse(localStorage.getItem(KEY))}catch{return mem}};
   const keep=s=>{mem=s;try{s?localStorage.setItem(KEY,JSON.stringify(s)):localStorage.removeItem(KEY)}catch{}};
   const auth=async(path,body,tok,method='POST')=>{
     let a;try{a=await fetch(url+'/auth/v1/'+path,{method,headers:{apikey:key,'Content-Type':'application/json',...(tok?{Authorization:'Bearer '+tok}:{})},body:JSON.stringify(body||{})})}catch{throw{code:'unavailable'}}
-    const j=await a.json().catch(()=>({}));if(!a.ok)throw{code:a.status>=500||a.status==429?'unavailable':'refused',status:a.status,why:j.error_code||j.code||'',message:j.msg||j.message||''};return j};
+    const j=await a.json().catch(()=>({}));if(!a.ok)throw{code:a.status==429?'limit':a.status>=500?'unavailable':'refused',status:a.status,why:j.error_code||j.code||'',message:j.msg||j.message||''};return j};
   const session=j=>{const s={a:j.access_token,r:j.refresh_token,x:Date.now()+(j.expires_in||3600)*1000,id:j.user.id};keep(s);return s};
   const locked=f=>navigator.locks?navigator.locks.request('maktab-login',f):f();
   let renewing=null;
@@ -166,29 +187,69 @@ window.store=(()=>{
     return{where:(f,_,v)=>col(c,[f,v]),limit:()=>col(c,w),get:async()=>{const id=owner,rows=await pull(id,last);if(id==owner)take(rows);return run()},onSnapshot:f=>{const g=()=>f(run());L.add(g);g();return()=>L.delete(g)}}};
 
   /* screens */
-  const gate=(t,m,o={})=>{el('gate').hidden=false;el('gT').textContent=t;el('gM').hidden=!m;el('gM').textContent=m||'';el('login').hidden=!o.login;el('gOut').hidden=!o.out};
-  const why=e=>e?.code=='unavailable'?'Can’t connect. Check your internet and try again.':e?.message||'That did not work. Try again.';
+  const gate=(t,m,o={})=>{el('gate').hidden=false;el('gT').textContent=t;el('gM').hidden=!m;el('gM').textContent=m||'';el('gM').className=o.ok?'':'err';const f=o.login?'login':o.form;for(const i of['login','fF','sF','nF','sent'])el(i).hidden=i!=f;el('gOut').hidden=!o.out};
+  const why=e=>e?.code=='limit'?'Too many tries. Wait a while, then try again.':e?.code=='unavailable'?'Can’t connect. Check your internet and try again.':e?.message||'That did not work. Try again.';
   const signOut=async()=>{try{const t=await token();await fetch(url+'/auth/v1/logout?scope=local',{method:'POST',headers:{apikey:key,Authorization:'Bearer '+t}})}catch{}keep(null);location.reload()};
   el('gOut').onclick=el('out').onclick=signOut;
   el('login').onsubmit=async e=>{e.preventDefault();const b=el('lB');b.disabled=true;b.textContent='Signing in…';
-    try{session(await auth('token?grant_type=password',{email:el('lE').value.trim(),password:el('lP').value}));el('lP').value='';await enter()}
-    catch(x){gate('Sign in',x.why=='invalid_credentials'||x.status==400?'The email or password is wrong.':why(x),{login:true})}
+    try{session(await auth('token?grant_type=password',{email:el('lE').value.trim(),password:el('lP').value}));el('lP').value='';fresh=true;await enter()}
+    catch(x){gate('Sign in',x.why=='email_not_confirmed'?'Confirm your email first. Look for our email and tap the link in it, and check your junk folder.':x.why=='invalid_credentials'||x.status==400?'The email or password is wrong.':why(x),{login:true})}
     finally{b.disabled=false;b.textContent='Sign in'}};
+  /* forgot password and new accounts */
+  const home='redirect_to='+encodeURIComponent(location.origin+location.pathname);
+  const mail=e=>e?.status>=500?'The email could not be sent. Ask the admin to check the email settings.':why(e);
+  const JUNK=' It can take a few minutes. Check your junk folder too.';let resend=null;
+  const busy=async(b,f)=>{b.disabled=true;try{await f()}finally{b.disabled=false}};
+  el('toF').onclick=()=>{el('fE').value=el('lE').value;gate('Forgot password','',{form:'fF'})};
+  el('toS').onclick=()=>{el('sE').value=el('lE').value;gate('Create an account','',{form:'sF'})};
+  document.querySelectorAll('#gate .back').forEach(b=>b.onclick=()=>gate('Sign in','',{login:true}));
+  const ask=(email)=>auth('recover?'+home,{email});
+  el('fF').onsubmit=e=>{e.preventDefault();const m=el('fE').value.trim();busy(el('fB'),async()=>{try{await ask(m);resend=()=>ask(m);gate('Check your email',`If ${m} has an account, a link to choose a new password is on its way.${JUNK}`,{form:'sent',ok:1})}catch(x){gate('Forgot password',mail(x),{form:'fF'})}})};
+  el('sF').onsubmit=e=>{e.preventDefault();const m=el('sE').value.trim();busy(el('sB'),async()=>{try{
+    const j=await auth('signup?'+home,{email:m,password:el('sP').value,data:{name:el('sN').value.trim()}});el('sP').value='';
+    if(j.access_token){session(j);return await enter()}
+    resend=()=>auth('resend?'+home,{type:'signup',email:m});
+    gate('Check your email',`We’ve sent a message to ${m}. Tap the link in it to confirm your account. If you already have an account, use Forgot password instead.${JUNK}`,{form:'sent',ok:1})}
+    catch(x){gate('Create an account',x.why=='signup_disabled'?'New accounts are switched off. Ask the admin to make one for you.':x.why=='user_already_exists'?'That email already has an account. Go back and sign in, or use Forgot password.':mail(x),{form:'sF'})}})};
+  el('again').onclick=()=>busy(el('again'),async()=>{const t=el('gM');try{await resend();t.className='';t.textContent='Sent again.'+JUNK}catch(x){t.className='err';t.textContent=mail(x)}});
+  el('nF').onsubmit=e=>{e.preventDefault();busy(el('nB'),async()=>{try{await auth('user',{password:el('nP').value},await token(),'PUT');el('nP').value='';await enter()}
+    catch(x){x?.code=='signed_out'?gate('Sign in','That link has run out. Use Forgot password to get a new one.',{login:true}):gate('Choose a new password',x.why=='same_password'?'Choose a password you have not used before.':why(x),{form:'nF'})}})};
+  /* arriving from a link in an email */
+  async function arrive(){
+    const p=new URLSearchParams(location.hash.slice(1));
+    if(p.get('access_token')||p.get('error')){history.replaceState(null,'',location.pathname);
+      if(p.get('error'))return gate('Sign in','That link has run out or was already used. Try signing in, or use Forgot password to get a new one.',{login:true});
+      const b=p.get('access_token').split('.')[1].replace(/-/g,'+').replace(/_/g,'/');
+      session({access_token:p.get('access_token'),refresh_token:p.get('refresh_token'),expires_in:+p.get('expires_in')||3600,user:{id:JSON.parse(atob(b)).sub}});
+      if(p.get('type')=='recovery')return gate('Choose a new password','',{form:'nF'})}
+    return enter()}
+  window.addEventListener('hashchange',()=>{if(/access_token=|error=/.test(location.hash))location.reload()});
   const nm=t=>t.name||t.email,live=t=>t.role=='teacher'||t.role=='admin';
-  async function people(){team=await api('profiles?select=id,email,name,role&order=created_at.asc');
+  /* welcome page: on sign in, then once a day, or when the admin changes it */
+  let fresh=false;
+  function welcome(t){const own=t.id==me.id,n=[...D].filter(([k,v])=>k.startsWith('students/')&&!v.off).length;
+    el('welT').textContent=t.welcome_title||(t.name?'Welcome, '+t.name:'Welcome');
+    el('welM').textContent=t.welcome_text||'JazakAllah khayr for teaching the children.';
+    el('welC').textContent=new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'})+(own&&owner==me.id&&n?` · ${n} student${n==1?'':'s'} in your class`:'');
+    el('welGo').textContent=own?'Open my class':'Close preview';el('wel').showModal();el('wel').scrollTop=0}
+  function greet(){const k='maktab-welcome',v=[new Date().toDateString(),me.id,me.name,me.welcome_title,me.welcome_text].join('|');let seen;try{seen=localStorage.getItem(k)==v;localStorage.setItem(k,v)}catch{}
+    if(fresh||!seen)welcome(me);fresh=false}
+  el('welGo').onclick=()=>el('wel').close();
+  el('seeW').onclick=()=>{el('acc').close();welcome(team.find(t=>t.id==me.id)||me)};
+  async function people(){team=await api('profiles?select=id,email,name,role,welcome_title,welcome_text&order=created_at.asc');
     const s=el('pickC'),show=me.role=='admin';el('pickBox').hidden=!show;s.replaceChildren(...team.filter(t=>t.role!='waiting').map(t=>new Option((t.id==me.id?'My class':nm(t))+(t.role=='off'?' (no access)':''),t.id)));s.value=owner||me.id;
     el('adm').hidden=!show;if(show)list();
     const w=team.filter(t=>t.role=='waiting').length;el('acct').textContent=show&&w?`Account (${w})`:'Account'}
   async function enter(){
     const s=get();if(!s)return gate('Sign in','',{login:true});
     gate('Loading…');
-    const p=await api('profiles?select=id,email,name,role&id=eq.'+q(s.id));me=p[0];
+    const p=await api('profiles?select=id,email,name,role,welcome_title,welcome_text&id=eq.'+q(s.id));me=p[0];
     if(!me)return gate('Login not set up','This login has no profile. Ask the admin to run the setup script again.',{out:true});
-    if(me.role=='waiting')return gate('Waiting for approval','Your login works. Ask the admin to approve you, then open this page again.',{out:true});
+    if(me.role=='waiting')return gate('Waiting for approval','Your account is ready. The admin now needs to approve you. Once they have, open this page again.',{out:true,ok:1});
     if(me.role=='off')return gate('No access','The admin has removed access for this login.',{out:true});
     await openClass(me.id);await people();
     el('accW').textContent=`Signed in as ${nm(me)}${me.role=='admin'?' (admin)':''}`;el('gate').hidden=true;go({doc,collection:c=>col(c)});
-    setInterval(poll,20000);document.addEventListener('visibilitychange',poll)}
+    greet();setInterval(poll,20000);document.addEventListener('visibilitychange',poll)}
   el('pickC').onchange=async e=>{const s=e.target;s.disabled=true;try{await openClass(s.value)}catch(x){s.value=owner;el('msg').hidden=false;el('msg').textContent=why(x)}s.disabled=false};
   el('acct').onclick=()=>{el('accM').textContent='';el('acc').showModal();if(me.role=='admin')people().catch(()=>{})};el('accX').onclick=()=>el('acc').close();
   el('pwF').onsubmit=async e=>{e.preventDefault();el('pwB').disabled=true;
@@ -204,13 +265,18 @@ window.store=(()=>{
       const ask=(x,lab,type,val,f)=>b.append(mk('button',x,{type:'button',onclick:()=>{const o=mk('form',''),i=mk('input','',{type,value:val,required:true,maxLength:72,autocomplete:'off'});i.setAttribute('aria-label',lab);i.placeholder=lab;if(type=='text'&&x!='Name')i.minLength=10;o.style.marginTop='8px';o.className='stu';o.append(i,mk('button','Save'));o.onsubmit=e=>{e.preventDefault();f(i.value.trim(),o)};d.querySelector('form')?.remove();d.insertBefore(o,m);i.focus()}}));
       if(t.role=='waiting')role('Approve','teacher','pri');if(t.role=='off')role('Give access back','teacher');
       ask('Name','Teacher’s name','text',t.name,v=>act(()=>rpc('set_teacher',{p_id:t.id,p_name:v,p_role:t.role})));
+      b.append(mk('button','Welcome page',{type:'button',onclick:()=>{const old=d.querySelector('form');old?.remove();if(old?.className=='wf')return;
+        const o=mk('form','',{className:'wf'}),T=mk('input','',{maxLength:80,value:t.welcome_title,placeholder:t.name?'Welcome, '+t.name:'Welcome, Ustadh …'}),M=mk('textarea','',{maxLength:300,value:t.welcome_text,placeholder:'JazakAllah khayr for teaching the children.'}),p=mk('div','',{className:'pick'});
+        for(const[x,i]of[['Welcome heading',T],['Message underneath (optional)',M]]){const l=mk('label','');l.append(mk('b',x),i);o.append(l)}
+        p.append(mk('button','Save',{className:'pri'}),mk('button','Preview',{type:'button',onclick:()=>welcome({...t,welcome_title:T.value.trim(),welcome_text:M.value.trim()})}));o.append(p);
+        o.onsubmit=e=>{e.preventDefault();act(()=>rpc('set_welcome',{p_id:t.id,p_title:T.value,p_text:M.value}))};d.insertBefore(o,m);T.focus()}}));
       if(t.id!=me.id){ask('New password','New password, at least 10 characters','text','',(v,o)=>act(()=>rpc('set_teacher_password',{p_id:t.id,p_password:v}).then(()=>o.remove()),'Password set. Tell the teacher privately.'));
         if(t.role=='teacher')role('Make admin','admin');if(t.role=='admin')role('Make teacher only','teacher');if(live(t))role('Remove access','off')}
       d.append(h,b,m);return d}))}
 
   if(!/^https?:\/\/[^\/]+$/.test(url)||key.length<20||/PASTE/.test(url+key))gate('Nearly there','Open config.js and paste in your Supabase project URL and publishable key.');
   else if(/^sb_secret_/.test(key)||(()=>{try{return JSON.parse(atob(key.split('.')[1])).role=='service_role'}catch{return false}})())gate('Wrong key','config.js has the SECRET key. Delete it, make a new secret key in Supabase, and use the publishable key here.');
-  else enter().catch(e=>e.code=='signed_out'?gate('Sign in','',{login:true}):gate('Can’t connect',why(e)+' If this keeps happening, the Supabase project may be paused.',{out:true}));
+  else arrive().catch(e=>e.code=='signed_out'?gate('Sign in','',{login:true}):gate('Can’t connect',why(e)+' If this keeps happening, the Supabase project may be paused.',{out:true}));
   return{db:()=>started,failed:()=>bad,all:()=>Object.fromEntries(D),
     replace:async docs=>{const id=owner;await rpc('replace_class',{p_owner:id,p_docs:docs});await openClass(id)},
     save:(name,blob)=>{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000)}}
