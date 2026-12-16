@@ -133,8 +133,20 @@ label{display:block;margin-bottom:16px}
 </style>
 <dialog id="wel" aria-labelledby="welT"><div class="logo"><img id="wLogo" alt="As-Suffa Education"></div><div class="w"><p>Assalamu alaikum</p><h2 id="welT"></h2><p id="welM"></p><div class="bar" aria-hidden="true"><i></i><i></i><i></i></div><p id="welC"></p><button id="welGo">Open my class</button></div></dialog>
 <dialog id="acc" aria-labelledby="accT"><div class="dh"><h2 id="accT">Account</h2><button id="accX">Close</button></div><div class="db"><p id="accW"></p><form id="pwF"><label><b>New password (at least 10 characters)</b><input id="pw1" type="password" autocomplete="new-password" minlength="10" maxlength="72" required></label><button id="pwB">Change password</button></form><p id="accM" role="status"></p><div class="pick" style="margin-top:8px"><button id="seeW">See my welcome page</button><button id="out">Sign out</button></div><div id="adm" hidden><h3 style="font-size:19px;margin:28px 0 8px">Teachers</h3><p class="hint" style="margin-top:0">Approve new logins here. Choose a class at the top of the main screen to open it.</p><div id="tl"></div></div></div></dialog>
-<dialog id="kid" aria-labelledby="kidName"><div class="dh"><button id="prev" aria-label="Previous student">‹</button><h2 id="kidName"></h2><button id="next" aria-label="Next student">›</button><button id="kidX">Close</button></div><div class="tabs" role="tablist" id="tabs"></div><div class="db" id="kidB"><form id="form" novalidate></form><div id="hist"></div></div><div class="df" id="kidF"><button id="save">Save</button><button id="saveN" class="pri">Save, next child</button></div></dialog>
+<dialog id="kid" aria-labelledby="kidName"><div class="dh"><button id="prev" aria-label="Previous student">‹</button><h2 id="kidName"></h2><button id="next" aria-label="Next student">›</button><button id="kidX">Close</button></div><div class="tabs" role="tablist" id="tabs"></div><div class="db" id="kidB"><button type="button" id="toOv">Tick off overall progress</button><form id="form" novalidate></form><div id="hist"></div></div><div class="df" id="kidF"><button id="save">Save</button><button id="saveN" class="pri">Save, next child</button></div></dialog>
 <style>
+
+.tk{display:flex;gap:6px;margin-bottom:6px}
+.tk .tb{flex:1;display:flex;align-items:center;gap:12px;text-align:left;min-height:52px;padding:8px 12px}
+.tk .tb i{flex:none;width:28px;height:28px;border:2px solid var(--mute);border-radius:5px;display:grid;place-items:center}
+.tk .tb i::after{content:"";display:none}
+.tk .tb span{flex:1;overflow-wrap:anywhere}.tk small{display:block;font-size:14px;font-weight:500;color:var(--mute)}
+.tk .ts{flex:none;width:112px;padding:6px;font-size:14px;color:var(--mute)}
+.tk.s1 .tb i{border-color:var(--redt)}.tk.s1 .tb i::after{display:block;width:14px;height:3px;background:var(--redt)}
+.tk.s1 .ts{background:var(--tint);border-color:var(--redt);color:var(--redt)}
+.tk.s2 .tb{background:var(--red);border-color:var(--red);color:#fff}.tk.s2 small{color:#fff}
+.tk.s2 .tb i{background:#fff;border-color:#fff}.tk.s2 .tb i::after{display:block;width:8px;height:15px;border:solid #9c182f;border-width:0 4px 4px 0;transform:translateY(-2px) rotate(45deg)}
+#toOv{width:100%;margin-bottom:16px;border-color:var(--redt);color:var(--redt)}
 .dua small{display:block;font-size:14px;font-weight:500;color:var(--mute)}.dua.s2 small{color:#fff}
 .sum{font-size:19px;font-weight:600;margin:0 0 12px}
 .meter{height:12px;background:var(--soft);margin:0 0 16px;clip-path:polygon(0 0,calc(100% - 6px) 0,100% 50%,calc(100% - 6px) 100%,0 100%)}.meter i{display:block;height:100%;background:var(--red)}
@@ -345,10 +357,13 @@ function draw(){
   $('heads').innerHTML='<th scope="col">Student</th>'+A.map(([a,n])=>`<th scope="col"><div class="seg">${n}<small>${ks.filter(k=>cell(k,a).now).length}/${ks.length}</small></div></th>`).join('');
   $('rows').innerHTML=shown().map(k=>`<tr><th scope="row"><button data-k="${h(k.id)}">${h(k.name)}</button></th>`+A.map(([a,n])=>{const c=cell(k,a);return`<td><button data-k="${h(k.id)}" data-a="${a}" class="${c.now?'now':c.w?'':'none'}" aria-label="${h(k.name+', '+n+', '+(c.w?c.w.join(' '):'nothing yet'))}">${c.w?`<span>${h(c.w[0])}</span><small>${h(c.w[1])}</small>`:'Add'}</button></td>`}).join('')+'</tr>').join('');
 }
-$('rows').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(mode!='day'&&b.dataset.a!='duas')openOv(b.dataset.k,b.dataset.a||'sum');else open_(b.dataset.k,b.dataset.a||tab)};
+$('rows').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(mode!='day'&&b.dataset.a!='duas')openOv(b.dataset.k,b.dataset.a||(ot=='sum'?'n':ot));else open_(b.dataset.k,b.dataset.a||tab)};
 $('filt').onclick=()=>{only=!only;$('filt').setAttribute('aria-pressed',only);$('filt').textContent=only?'Show everyone':'Not done today';draw()};
 
 /* overall progress: kept on each student as ov = {n: surahs read, h: surahs memorised, t: topics, g: grade, c: comment, d: date} */
+const tick=(at,v,name,w,sub)=>`<div class="tk s${v}" ${at}><button type="button" class="tb" role="checkbox" aria-checked="${v==2?'true':v?'mixed':'false'}"><i aria-hidden="true"></i><span>${h(name)}${sub?`<small>${h(sub)}</small>`:''}</span></button><button type="button" class="ts" aria-pressed="${v==1}" aria-label="${h(w[1]+': '+name)}">${w[1]}</button></div>`;
+const ticked=b=>{const r=b.closest('.tk'),v=r.classList.contains('s2')?2:r.classList.contains('s1')?1:0;return b.classList.contains('ts')?(v==1?0:1):(v==2?0:2)};
+const setTick=(r,v)=>{r.className='tk s'+v;r.querySelector('.tb').setAttribute('aria-checked',v==2?'true':v?'mixed':'false');r.querySelector('.ts').setAttribute('aria-pressed',v==1)};
 const GRADE=['Excellent','Good','Fair','Needs support'],OV={n:['Not started','Reading','Completed'],h:['Not started','Memorising','Memorised'],t:['Not started','Learning','Completed']};
 const AY=S.reduce((m,x)=>m+x[1],0),wait=new Map();
 const wk=(sid,g,i)=>[window.store.who(),sid,g,i].join('|');
@@ -382,12 +397,12 @@ $('mode').onchange=e=>{mode=e.target.value;draw()};
 
 /* overall progress sheet for one student */
 const OT=[['n','Nazirah'],['h','Hifdh'],['t','Islamic Studies'],['sum','Summary']];
-let oid=null,ot='n',jz='',ohist=null,tedit=false;
+let oid=null,ot='n',jz='',tb='',ohist=null,tedit=false;
 function openOv(id,t){flush();oid=id;ot=t;tedit=false;ohist=null;$('ovN').textContent=kid(id).name;$('ovS').textContent='';if(!$('ov').open)$('ov').showModal();
   load(id).then(l=>{if(oid==id){ohist=l;if(ot=='n'||ot=='h')drawOv(true)}}).catch(()=>{});drawOv()}
 function cover(g){ // ayahs already recorded in daily lessons, per surah
   const m={};for(const e of ohist||[])if(e.s&&(g=='n'?e.a=='nazirah':e.a=='hifdh'&&e.k=='Sabaq')&&e.r!='Repeat'){const x=m[e.s]??=new Set();for(let a=e.f;a<=Math.min(e.to,S[e.s-1][1]);a++)x.add(a)}return m}
-const row=(g,i,name,sub)=>{const v=mark(kid(oid),g,i);return`<button type="button" class="dua s${v}" data-g="${g}" data-i="${h(i)}"><span>${h(name)}${sub?`<small>${h(sub)}</small>`:''}</span><em>${OV[g][v]}</em></button>`};
+const row=(g,i,name,sub)=>tick(`data-g="${g}" data-i="${h(i)}"`,mark(kid(oid),g,i),name,OV[g],sub);
 const inJuz=j=>{const a=J[j-1],b=J[j]||[115,1];return S.map((x,i)=>i+1).filter(n=>n>=a[0]&&(n<b[0]||n==b[0]&&b[1]>1))};
 const list=()=>jz?inJuz(+jz):S.map((x,i)=>i+1);
 function head(g){const k=kid(oid),n=full(k,g),p=part(k,g),c=share(k,g);return`${n} of 114 surahs ${g=='n'?'completed':'memorised'}${p?`, ${p} started`:''}. ${n?(c*100<1?'Less than 1':Math.round(c*100))+'% of the Qur’an by ayah.':''}`}
@@ -397,21 +412,22 @@ function drawOv(keep){const k=kid(oid);if(!k)return;const top=$('ovB').scrollTop
   $('ovT').innerHTML=OT.map(([a,n])=>`<button role="tab" id="ot-${a}" aria-selected="${a==ot}" data-t="${a}">${n}</button>`).join('');let o='';
   const bar='<p class="sum" id="ovH"></p><div class="meter" aria-hidden="true"><i id="ovM"></i></div>';
   if(ot=='n'||ot=='h'){const c=cover(ot);
-    o=bar+`<label><b>Show</b><select id="ovJ"><option value="">All 114 surahs</option>${J.map((_,i)=>`<option value="${i+1}" ${jz==i+1?'selected':''}>Juz ${i+1}</option>`).join('')}</select></label><div class="pick" style="margin-bottom:8px"><button type="button" id="ovF">Fill in from daily lessons</button><button type="button" id="ovA">Mark all shown as ${OV[ot][2].toLowerCase()}</button></div><p class="hint" style="margin:0 0 14px">Tap a surah to change it: ${OV[ot][1].toLowerCase()}, ${OV[ot][2].toLowerCase()}, then back to not started.</p>`
+    o=bar+`<label><b>Show</b><select id="ovJ"><option value="">All 114 surahs</option>${J.map((_,i)=>`<option value="${i+1}" ${jz==i+1?'selected':''}>Juz ${i+1}</option>`).join('')}</select></label><div class="pick" style="margin-bottom:8px"><button type="button" id="ovF">Fill in from daily lessons</button><button type="button" id="ovA">Mark all shown as ${OV[ot][2].toLowerCase()}</button></div><p class="hint" style="margin:0 0 14px">Tick a surah when it is ${OV[ot][2].toLowerCase()}. Tap ${OV[ot][1]} if it is still in progress.</p>`
       +list().map(n=>{const x=c[n]?.size;return row(ot,n,n+'. '+S[n-1][0],x?`${x} of ${S[n-1][1]} ayahs recorded`:'')}).join('')}
-  else if(ot=='t'){const ts=tops();
-    o=(ts.length?bar+'<p class="hint" style="margin:0 0 4px">Tap a topic to change it. Topics are shared by the whole class, and each student has their own progress.</p>':'<p class="sum">No topics yet</p><p class="hint" style="margin:0 0 14px">Add the topics you teach. They appear for every student in this class.</p>')
-      +SUB.map(u=>{const l=ts.filter(t=>t.k==u);return l.length?`<h3>${u}</h3>`+l.map(t=>tedit?`<div class="stu"><input data-tn="${h(t.id)}" value="${h(t.name)}" aria-label="Topic name" maxlength="80"><button type="button" data-tx="${h(t.id)}">Remove</button></div>`:row('t',t.id,t.name)).join(''):''}).join('')
+  else if(ot=='t'){const ts=tops(),bk=t=>(/^(Book \d+):/.exec(t.name)||[])[1]||'Other',bs=[...new Set(ts.map(bk))].sort();if(!bs.includes(tb))tb='';const see=tb?ts.filter(t=>bk(t)==tb):ts;
+    o=(ts.length?bar+'<p class="hint" style="margin:0 0 4px">Tick a topic when it is completed. Topics are shared by the whole class, and each student has their own ticks.</p>'+(bs.length>1?`<label style="margin:12px 0 0"><b>Show</b><select id="ovK"><option value="">All topics</option>${bs.map(x=>`<option ${x==tb?'selected':''}>${h(x)}</option>`).join('')}</select></label>`:''):'<p class="sum">No topics yet</p><p class="hint" style="margin:0 0 14px">Add the topics you teach. They appear for every student in this class.</p>')
+      +SUB.map(u=>{const l=see.filter(t=>t.k==u);return l.length?`<h3>${u}</h3>`+l.map(t=>tedit?`<div class="stu"><input data-tn="${h(t.id)}" value="${h(t.name)}" aria-label="Topic name" maxlength="80"><button type="button" data-tx="${h(t.id)}">Remove</button></div>`:row('t',t.id,t.name)).join(''):''}).join('')
       +`<h3>Add a topic</h3><form id="ovTF"><label><b>Subject</b><select id="tK">${SUB.map(u=>`<option>${u}</option>`).join('')}</select></label><label><b>Topic</b><input id="tN" maxlength="80" placeholder="For example, wudu"></label><div class="pick"><button class="pri">Add topic</button>${ts.length?`<button type="button" id="tE">${tedit?'Finish editing':'Edit topics'}</button>`:''}</div></form>`}
   else o=`<fieldset><legend>Overall grade</legend>${radios('og',GRADE,grade(k))}</fieldset><label><b>Overall comment</b><textarea id="ovC" maxlength="1000" placeholder="How is this student doing overall?">${h(note(k))}</textarea></label><h3>So far</h3><p>Nazirah: ${h(head('n'))}</p><p>Hifdh: ${h(head('h'))}</p><p>Islamic Studies: ${h(thead())}</p><p>Duas: ${nDua(k)} of ${duaList().length} memorised.</p>`;
   $('ovB').innerHTML=o;nums();$('ovB').scrollTop=keep?top:0}
 $('ovT').onclick=e=>{const b=e.target.closest('button');if(b){ot=b.dataset.t;tedit=false;drawOv();$('ot-'+ot).focus()}};
 const ostep=n=>{const l=kids(),i=l.findIndex(k=>k.id==oid);openOv(l[(i+n+l.length)%l.length].id,ot)};
-$('ovP').onclick=()=>ostep(-1);$('ovX2').onclick=()=>ostep(1);$('ovX').onclick=()=>$('ov').close();$('ov').onclose=()=>{flush();draw()};
+$('ovP').onclick=()=>ostep(-1);$('ovX2').onclick=()=>ostep(1);$('ovX').onclick=()=>$('ov').close();
+$('toOv').onclick=()=>{const i=cur,t={nazirah:'n',hifdh:'h',islamic:'t',duas:'sum'}[tab];$('kid').close();openOv(i,t)};$('ov').onclose=()=>{flush();draw()};
 function many(set,txt){const k=kid(oid),g=ot,old=set.map(([i])=>[i,mark(k,g,i)]);for(const[i,v]of set)put(k,g,i,v);drawOv(true);
   toast(txt,()=>{for(const[i,v]of old)put(k,g,i,v);if($('ov').open&&oid==k.id)drawOv(true)})}
 $('ovB').onclick=async e=>{const b=e.target.closest('button');if(!b)return;const k=kid(oid);
-  if(b.dataset.g){const{g,i}=b.dataset,v=(mark(k,g,i)+1)%3;put(k,g,i,v);b.className='dua s'+v;b.querySelector('em').textContent=OV[g][v];nums();return}
+  const tr=b.closest('.tk');if(tr){const{g,i}=tr.dataset,v=ticked(b);put(k,g,i,v);setTick(tr,v);nums();return}
   if(b.id=='ovA'){const x=list().filter(n=>mark(k,ot,n)!=2).map(n=>[n,2]);x.length?many(x,`${x.length} surah${x.length==1?'':'s'} marked`):toast('These are already marked');return}
   if(b.id=='ovF'){if(!ohist)return toast('Still loading the lessons. Try again in a moment.');const c=cover(ot),x=Object.entries(c).map(([n,a])=>[+n,a.size>=S[n-1][1]?2:1]).filter(([n,v])=>v>mark(k,ot,n));x.length?many(x,`${x.length} surah${x.length==1?'':'s'} filled in`):toast('Nothing new in the daily lessons');return}
   if(b.id=='tE'){tedit=!tedit;drawOv(true);return}
@@ -419,7 +435,7 @@ $('ovB').onclick=async e=>{const b=e.target.closest('button');if(!b)return;const
 $('ovB').onsubmit=async e=>{e.preventDefault();const n=$('tN').value.trim(),u=$('tK').value;if(!n)return;
   const x=topics.find(t=>t.k==u&&t.name.toLowerCase()==n.toLowerCase());if(x&&!x.off)return toast('That topic is already there');
   if(await run(()=>x?db.doc('topics/'+x.id).update({off:false}):db.doc('topics/'+nid()).set({name:n,k:u,t:Date.now(),off:false}))){drawOv(true);$('tK').value=u;$('tN').focus();toast('Topic added for the whole class')}};
-$('ovB').onchange=e=>{const t=e.target;if(t.id=='ovJ'){jz=t.value;drawOv();$('ovJ').focus()}else if(t.name=='og')put(kid(oid),'g','',t.value);
+$('ovB').onchange=e=>{const t=e.target;if(t.id=='ovK'){tb=t.value;drawOv();$('ovK').focus()}else if(t.id=='ovJ'){jz=t.value;drawOv();$('ovJ').focus()}else if(t.name=='og')put(kid(oid),'g','',t.value);
   else if(t.dataset.tn){const x=topics.find(y=>y.id==t.dataset.tn),v=t.value.trim();if(!v){t.value=x.name;return}run(()=>db.doc('topics/'+x.id).update({name:v})).then(ok=>ok&&toast('Topic renamed'))}};
 $('ovB').oninput=e=>{if(e.target.id=='ovC')put(kid(oid),'c','',e.target.value.trim())};
 
@@ -522,11 +538,11 @@ $('hist').onclick=async e=>{const b=e.target.closest('button');if(!b)return;cons
   const sid=cur;let nl;if(await run(async()=>{nl=await drop(sid,x,hist)})){if(cur==sid){hist=nl;if(edit?.id==x.id)edit=null;drawHist()}toast('Entry deleted')}};
 
 /* duas */
-const DS=['Not started','Learning','Memorised'];
+const DS=['Not started','Learning','Memorised'];let dq=0,dw=Promise.resolve();
 function drawDuas(){const d=kid(cur).duas||{};
-  $('form').innerHTML=`<p class="hint" style="margin-top:0">${nDua(kid(cur))} of ${duaList().length} memorised. Tap a dua to change it: learning, memorised, then back to not started.</p>`+duaList().map(([i,n])=>{const s=d[i]?.s||0;return`<button type="button" class="dua s${s}" data-d="${h(i)}" id="dua-${h(i)}"><span>${h(n)}</span><em>${DS[s]}</em></button>`}).join('')+`<div class="stu" style="margin-top:16px"><input id="newDua" maxlength="80" aria-label="Add another dua" placeholder="Add another dua"><button type="button" id="addDua">Add</button></div>`}
+  $('form').innerHTML=`<p class="hint" style="margin-top:0">${nDua(kid(cur))} of ${duaList().length} memorised. Tick a dua when it is memorised. Tap Learning if it is still in progress.</p>`+duaList().map(([i,n])=>{const s=d[i]?.s||0;return tick(`data-d="${h(i)}" id="dua-${h(i)}"`,s,n,DS)}).join('')+`<div class="stu" style="margin-top:16px"><input id="newDua" maxlength="80" aria-label="Add another dua" placeholder="Add another dua"><button type="button" id="addDua">Add</button></div>`}
 $('form').addEventListener('click',e=>{
-  const b=e.target.closest('.dua');if(b){const i=b.dataset.d,sid=cur,s=((kid(sid).duas?.[i]?.s||0)+1)%3;run(()=>db.doc('students/'+sid).update({duas:{[i]:{s,d:iso()}}}));return}
+  const q=e.target.closest('.tk button');if(q){const b=q.closest('.tk'),i=b.dataset.d,sid=cur,s=ticked(q),ref=live&&db.doc('students/'+sid);if(!ref){toast('Still connecting. Try again in a moment.');return}setTick(b,s);dq++;dw=dw.then(()=>ref.update({duas:{[i]:{s,d:iso()}}})).catch(x=>{console.error(x);toast(why(x))}).finally(()=>{dq--;if(!dq&&$('kid').open&&tab=='duas'&&document.activeElement?.id!='newDua'){const f=document.activeElement?.closest?.('.tk')?.id,c=document.activeElement?.className;drawDuas();if(f)$(f)?.querySelector('.'+c)?.focus({preventScroll:true})}});return}
   if(e.target.id=='addDua')addDua()});
 $('form').addEventListener('keydown',e=>{if(e.key=='Enter'&&e.target.id=='newDua'){e.preventDefault();addDua()}});
 async function addDua(){const n=$('newDua').value.trim();if(n&&await run(()=>db.doc('duas/'+nid()).set({name:n,t:Date.now()}))){$('newDua').value='';toast('Dua added for the whole class')}}
@@ -616,7 +632,7 @@ const slow=0;
   if(!db){clearTimeout(slow);msg('This browser is not letting the tracker save. Open it in Safari or Chrome, and not in a private window.');return}
   const dead=e=>{console.error(e);clearTimeout(slow);live=false;msg('The connection was lost. Close and reopen the tracker.')};
   db.collection('students').limit(1000).onSnapshot(s=>{all=s.docs.map(d=>({...d.data(),id:d.id})).sort(ord);if(!s.metadata.fromCache){live=true;clearTimeout(slow)}draw();
-    if($('kid').open&&tab=='duas'&&kid(cur)&&document.activeElement?.id!='newDua'){const f=document.activeElement?.id;drawDuas();if(f)$(f)?.focus({preventScroll:true})}
+    if(!dq&&$('kid').open&&tab=='duas'&&kid(cur)&&document.activeElement?.id!='newDua'){const f=document.activeElement?.id;drawDuas();if(f)$(f)?.focus({preventScroll:true})}
     if($('man').open&&document.activeElement?.tagName!='INPUT')drawM();else if($('man').open&&document.activeElement.id=='addN')drawM();},dead);
   db.collection('topics').limit(1000).onSnapshot(s=>{topics=s.docs.map(d=>({...d.data(),id:d.id})).filter(t=>SUB.includes(t.k)).sort((a,b)=>SUB.indexOf(a.k)-SUB.indexOf(b.k)||a.t-b.t);draw();if($('ov').open&&ot=='t'&&!['tN','INPUT'].includes(document.activeElement?.id||document.activeElement?.tagName))drawOv(true)},dead);
   db.collection('duas').limit(500).onSnapshot(s=>{extra=s.docs.map(d=>({...d.data(),id:d.id})).sort((a,b)=>a.t-b.t).map(d=>[d.id,d.name]);draw();if($('kid').open&&tab=='duas')drawDuas()},dead);
