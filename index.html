@@ -703,6 +703,24 @@ async function book(X,logo){
     ks.forEach((k,i)=>{const r=5+i,vs=oc.map(c=>c[3](k));who(w,r,k,i);vs.forEach((v,j)=>{const c=w.getCell(r,j+2);text(c,v,i,oc[j][1]<25);if(/^(None|No |Nothing|Not )/.test(v))font(c,{italic:true},GT);else if(/^Total/.test(oc[j][0])||!j||oc[j][0]=='Namaz')font(c,{bold:true});
         if(!j&&grade(k))state(c,v,v=='Needs support'?1:v=='Fair'?1:2);if(oc[j][0]=='Namaz'&&k.nz)state(c,v,2);if(oc[j][0]=='Surahs in progress'&&!/^None/.test(v)||oc[j][0]=='Topics in progress'&&!/^None/.test(v))fill(c,'FFFFF6E0')});w.getRow(r).height=Math.min(405,Math.max(58,16*Math.max(...vs.map((v,j)=>lines(v,oc[j][1]-2)))+12))})}
 
+  /* 1b. Friday plan, one sheet for each book. Kept in topics/friday-plan as P = {from, to, n, skip:{date:reason}, start:{book:"topic~sub"}} */
+  const FP=topics.find(t=>t.id=='friday-plan')?.P;if(FP&&FP.start)for(const b of books().filter(b=>FP.start[b])){
+    const all=ts.filter(t=>bookOf(t)==b).flatMap((t,j)=>subsOf(t).map(x=>({t,x,c:`Chapter ${j+1}: ${t.name}`}))),n0=Math.max(0,all.findIndex(a=>a.t.id+'~'+a.x.id==FP.start[b])),per=FP.n||2,skip=FP.skip||{};let at=n0;
+    const fr=[];for(let d=new Date(FP.from+'T12:00:00Z');d.toISOString().slice(0,10)<=FP.to;d=new Date(+d+6048e5)){const i=d.toISOString().slice(0,10),l=skip[i]?[]:all.slice(at,at+per);at+=l.length;if(skip[i]||l.length)fr.push({d,l,no:skip[i]})}
+    const D=(d,o)=>d.toLocaleDateString('en-GB',{timeZone:'UTC',...o}),grp=ks.filter(k=>all.some(a=>sMark(k,a.t,a.x)==2)||ts.some(t=>bookOf(t)==b&&mark(k,'t',t.id))),less=fr.filter(f=>!f.no).length,end=D(new Date(FP.to+'T12:00:00Z'),{day:'numeric',month:'long',year:'numeric'});
+    const ord=['First','Second','Third','Fourth','Fifth'],nc=per+2,w=start((b+' Friday plan').replace(/[\[\]:*?\/\\']/g,' ').trim().slice(0,31),`${b}: Friday plan`,`${per==2?'Two':per} sub-chapters every Friday.  By ${end}: ${at} of ${all.length} sub-chapters completed (${Math.round(at/all.length*100)}% of ${b}).`,nc,{top:3,p:3,tab:'FFE0A100'});
+    w.pageSetup.orientation='portrait';w.getCell(2,1).value=pl(less,'teaching Friday');
+    [['Friday',30],...Array.from({length:per},(_,i)=>[(ord[i]||i+1)+' sub-chapter',50]),['Progress in the app',30]].forEach(([t,wd],j)=>{w.getColumn(j+1).width=wd;head(w.getCell(3,j+1),t,j&&j<=per?R:K,{f:{size:13},a:j?{}:{horizontal:'left',indent:1}})});w.getRow(3).height=34;
+    const bar=(r,t,a=K2)=>{w.mergeCells(r,1,r,nc);head(w.getCell(r,1),t,a,{f:{size:14},a:{horizontal:'left',indent:1}});w.getRow(r).height=28};let r=4,mo='',i=0;
+    for(const f of fr){const m=D(f.d,{month:'long',year:'numeric'});if(m!=mo){bar(r++,m);mo=m;i=0}
+      const a=w.getCell(r,1);a.value=D(f.d,{weekday:'long',day:'numeric',month:'long'});font(a,{bold:true,size:13});fill(a,i%2?CR:W);a.border=box;a.alignment={vertical:'middle',horizontal:'left',indent:1};
+      if(f.no){w.mergeCells(r,2,r,nc);const c=w.getCell(r,2);c.value='No class: '+f.no;font(c,{bold:true,size:13},AMT);fill(c,AM);fill(a,AM);c.border=box;c.alignment={vertical:'middle',horizontal:'left',indent:1};w.getRow(r).height=32;r++;i++;continue}
+      for(let j=0;j<per;j++){const x=f.l[j],c=w.getCell(r,j+2);text(c,null,i);if(x)c.value={richText:[{text:x.x.n.replace(/ \(p\. (\d+)\)$/,'')+'\n',font:{name:'Calibri',size:13,bold:true,color:{argb:R}}},{text:x.c+(/\(p\. (\d+)\)$/.test(x.x.n)?(/\?$/.test(x.c)?' Page ':', page ')+x.x.n.match(/\(p\. (\d+)\)$/)[1]:''),font:{name:'Calibri',size:11,color:{argb:K2}}}]}}
+      const dn=f.l.map(x=>grp.filter(k=>sMark(k,x.t,x.x)==2).length),g=grp.length,v=g&&dn.every(x=>x==g)?2:dn.some(x=>x)?1:0;state(w.getCell(r,nc),v==2?'Completed':v?dn.map((x,j)=>`${ord[j]||j+1}: ${x} of ${pl(g,'student')}`).join('\n'):'Not taught yet',v);
+      w.getRow(r).height=56;r++;i++}
+    const rest=[];for(const a of all.slice(at)){const g=rest.at(-1);g&&g[0]==a.c?g[1].push(a):rest.push([a.c,[a]])}
+    if(rest.length){r++;bar(r++,`Still to teach after ${end}: ${pl(all.length-at,'sub-chapter')}`,K);rest.forEach(([c,l],i)=>{w.mergeCells(r,2,r,nc);const a=w.getCell(r,1),z=w.getCell(r,2);text(a,c,i);font(a,{bold:true});text(z,l.map(x=>x.x.n.replace(/\(p\. (\d+)\)$/,'(page $1)')).join('\n'),i);w.getRow(r).height=Math.max(16*lines(c,26),17*l.length)+12;r++})}}
+
   /* 2 to 4. Qa’idah, Nazirah and Hifdh */
   const ST=['Not started','In progress','Completed'];
   detail('Qaidah by lesson','Qa’idah by lesson','Red = completed.  Yellow = in progress.  Grey = not started.',[['Lessons completed',k=>`${qDone(k)} of ${nq} lessons`],['Now learning',k=>qn(k)||(nq&&qDone(k)==nq?'Finished':'None at the moment'),22]],ql.map((n,i)=>({b:'Qa’idah lessons',n,i:i+1})),(k,c)=>[ST[mark(k,'q',c.i)],mark(k,'q',c.i)],{wd:17});
@@ -736,7 +754,7 @@ $('xl').onclick=async()=>{if(!live)return toast('Still connecting. Try again in 
   finally{b.disabled=false;b.textContent='Excel'}};
 
 /* keep up to date: compares this page with version.txt and fetches the newest page when they differ */
-const VER='2026-12-16.3';
+const VER='2026-12-16.4';
 async function fresh_(){let v;try{const c=new AbortController(),t=setTimeout(()=>c.abort(),4000),a=await fetch('version.txt?'+Date.now(),{cache:'no-store',signal:c.signal});clearTimeout(t);if(!a.ok)return false;v=(await a.text()).trim()}catch{return false}
   if(!/^[\d.-]{5,20}$/.test(v)||v==VER)return false;let seen;try{seen=sessionStorage.getItem('maktab-ver');sessionStorage.setItem('maktab-ver',v)}catch{return false}
   if(seen==v)return false;await flush();if(wait.size)return false;try{await fetch(location.pathname,{cache:'reload'})}catch{return false}location.reload();return true}
