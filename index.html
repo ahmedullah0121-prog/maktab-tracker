@@ -661,7 +661,7 @@ const good=d=>obj(d)&&Object.entries(d).every(([p,v])=>obj(v)&&/^(students|logs|
 
 /* Excel */
 const lib=()=>window.ExcelJS?Promise.resolve(window.ExcelJS):Promise.reject(Error('lib'));
-async function book(X,logs,logo){
+async function book(X,logo){
   const R='FF9C182F',W='FFFFFFFF',K='FF1D1D1B',T='FFF8E9EC',Z='FFFAF7F6',G='FF62605E',wb=new X.Workbook(),ks=kids(),ts=tops();wb.creator='Maktab progress tracker';
   const line={style:'thin',color:{argb:'FFDDD6D3'}},box={top:line,left:line,bottom:line,right:line},date=d=>{const[y,m,x]=d.split('-');return new Date(Date.UTC(y,m-1,x))};
   const fill=(c,a)=>{c.fill={type:'pattern',pattern:'solid',fgColor:{argb:a}}},font=(c,o={},a=K)=>{c.font={name:'Calibri',size:11,color:{argb:a},...o}};
@@ -673,11 +673,6 @@ async function book(X,logs,logo){
   const head=(c,v,a=R,o={})=>{c.value=v;font(c,{bold:true,...o.f},W);fill(c,a);c.border={top:{style:'thin',color:{argb:W}},left:{style:'thin',color:{argb:W}},bottom:{style:'thin',color:{argb:W}},right:{style:'thin',color:{argb:W}}};c.alignment={vertical:'middle',horizontal:'center',wrapText:true,...o.a}};
   const bands=(w,r,from,l)=>{let c=from;for(const[t,n,a]of l){if(n>1)w.mergeCells(r,c,r,c+n-1);head(w.getCell(r,c),t,a||K);c+=n}w.getRow(r).height=22};
   const lines=(v,wd)=>v==null||v instanceof Date?1:String(v).split('\n').reduce((m,x)=>m+Math.max(1,Math.ceil(x.length*1.12/wd)),0);
-  /* plain table; columns nobody has used are left out */
-  const table=(name,title,info,cols,rows,o={})=>{const keep=cols.map((c,j)=>!j||!o.trim||rows.some(r=>r[j]!=null&&r[j]!==''&&r[j]!==0)),cs=cols.filter((_,j)=>keep[j]),rs=rows.map(r=>r.filter((_,j)=>keep[j])),top=3,w=start(name,title,info,cs.length,top,o.x??1,{tab:o.tab});
-    cs.forEach(([t,wd],j)=>{w.getColumn(j+1).width=wd;head(w.getCell(top,j+1),t,j?R:K)});w.getRow(top).height=34;
-    rs.forEach((r,i)=>{r.forEach((v,j)=>{const c=w.getCell(top+1+i,j+1);c.value=v??null;font(c,{bold:j==(o.x??1)-1&&!(v instanceof Date)});c.border=box;if(i%2)fill(c,Z);c.alignment={vertical:'middle',wrapText:true,...(typeof v=='number'||v instanceof Date||cs[j][1]<15?{horizontal:'center'}:{horizontal:'left',indent:1})};if(v instanceof Date)c.numFmt='dd/mm/yyyy'});w.getRow(top+1+i).height=Math.max(20,15*Math.max(...r.map((v,j)=>lines(v,cs[j][1])))+5)});
-    if(rs.length)w.autoFilter={from:{row:top,column:1},to:{row:top+rs.length,column:cs.length}};return w};
   /* tick sheet: names down the left, narrow columns with upright headings */
   const ticks=(name,title,cols,val,o={})=>{if(!cols.length)return;const top=4,w=start(name,title,o.info||'✓ = completed    • = in progress    Blank = not started',cols.length,top,1,{band:1,wide:Math.max(1,Math.ceil(cols.length/45))});w.pageSetup.printTitlesColumn='A:A';
     w.getColumn(1).width=26;head(w.getCell(3,1),'',K);head(w.getCell(top,1),'Student',K,{a:{horizontal:'left',vertical:'bottom',indent:1}});const bs=[];for(const c of cols){const l=bs.at(-1);l&&l[0]==c.b?l[1]++:bs.push([c.b,1,bs.length%2?'FF4A4845':K])}bands(w,3,2,bs);w.getRow(3).height=o.bandH||22;
@@ -706,31 +701,30 @@ async function book(X,logs,logo){
 
   /* 2. Tick sheets */
   const used=(l,f)=>l.filter(c=>ks.some(k=>f(k,c)[0]));
-  if(nq)ticks('Qaidah',`Qa’idah: ${nq} lessons`,qL().map((n,i)=>({b:'Lessons',n,i:i+1})),(k,c)=>[mark(k,'q',c.i)]);
-  for(const[g,b,x]of[['n','Nazirah','completed'],['h','Hifdh','memorised']]){const f=(k,c)=>{const v=mark(k,g,c.i),a=cnt(k,g,c.i);return[v==2?2:v||a?1:0,v!=2&&a?a:'']},all_=S.map(([n],i)=>({b:'Juz '+juz(i+1,1),n:(i+1)+'. '+n+' ('+S[i][1]+')',i:i+1})),l=used(all_,f);
-    ticks(b,b+' by surah',l,f,{wd:5.5,info:`✓ = whole surah ${x}    Number = ayahs ${x} so far    • = started    Blank = not started.    The number after each surah is its total ayahs.${l.length<114?' Surahs nobody has started are left out.':''}`})}
-  const dv=(k,c)=>{const v=k.duas?.[c.d]?.s;return[v==1||v==2?v:0]};
-  ticks('Islamic Studies and Duas','Islamic Studies and Duas',[...ts.map(t=>({b:bookOf(t),n:t.name,t})),...duaList().map(([d,n])=>({b:'Duas',n,d}))],(k,c)=>c.t?[mark(k,'t',c.t.id),c.t&&sDone(k,c.t)?sDone(k,c.t)+'/'+subsOf(c.t).length:'']:dv(k,c),{wd:5.5,info:'✓ = completed or memorised    4/5 = sub-chapters done so far    • = in progress    Blank = not started'});
-  {const f=(k,c)=>[sMark(k,c.t,c.x)],open=ts.filter(t=>ks.some(k=>sDone(k,t)||mark(k,'t',t.id)));ticks('Sub-chapters','Islamic Studies sub-chapters',open.flatMap(t=>subsOf(t).map(x=>({b:bookOf(t)+': '+t.name,n:x.n,t,x}))),f,{wd:6,bandH:34,info:'✓ = completed    Blank = not completed.    Topics nobody has started are left out.'})}
+  if(nq)ticks('Qaidah by lesson',`Qa’idah: ${nq} lessons`,qL().map((n,i)=>({b:'Lessons',n,i:i+1})),(k,c)=>[mark(k,'q',c.i)]);
+  for(const[g,b,x]of[['n','Nazirah','completed'],['h','Hifdh','memorised']]){const f=(k,c)=>{const v=mark(k,g,c.i),a=cnt(k,g,c.i);return[v==2?2:v||a?1:0,v!=2&&a?a:'']},all_=S.map(([n],i)=>({b:'Juz '+juz(i+1,1),n:(i+1)+'. '+n+' ('+S[i][1]+')',i:i+1})),u=used(all_,f),l=u.length?u:all_;
+    ticks(b+' by surah',b+' by surah',l,f,{wd:5.5,info:`✓ = whole surah ${x}    Number = ayahs ${x} so far    • = started    Blank = not started.    The number after each surah is its total ayahs.${l.length<114?' Surahs nobody has started are left out.':''}`})}
+  const names=new Set(['overall progress','namaz','exam results']);for(const b of books()){let n=(b+' sub-chapters').replace(/[\[\]:*?\/\\']/g,' ').trim().slice(0,31),i=2;while(names.has(n.toLowerCase()))n=n.slice(0,28)+' '+i++;names.add(n.toLowerCase());
+    ticks(n,b+': sub-chapters',ts.filter(t=>bookOf(t)==b).flatMap(t=>subsOf(t).length?subsOf(t).map(x=>({b:t.name,n:x.n,t,x})):[{b:t.name,n:t.name,t}]),(k,c)=>[c.x?sMark(k,c.t,c.x):mark(k,'t',c.t.id)],{wd:6.5,bandH:66,info:'✓ = completed    Blank = not completed.    Black headings are the chapters, red headings are the parts of each chapter.'})}
 
-  /* 3. Daily lessons: only the sheets that have something in them */
-  const D='FF8A8684',nm=i=>kid(i)?.name||'',by=a=>logs.filter(e=>e.a==a&&kid(e.sid)).sort((x,y)=>newer(x,y)?-1:1),known=logs.filter(e=>kid(e.sid));
-  const lat=(k,a)=>{const es=ents(k,a),e=a=='hifdh'&&k.latest.hifdh_Sabaq||pick(es);return e?[long(e),e.r,date(e.d)]:[null,null,null]};
-  if(ks.some(k=>Object.values(k.latest||{}).some(Boolean)))table('Latest lessons','Latest daily lesson','The last lesson recorded for each student.',[['Student',26],...['Qa’idah','Nazirah','Hifdh','Islamic Studies'].flatMap(n=>[[n,34],[n+' result',12],[n+' date',13]])],ks.map(k=>[k.name,...lat(k,'qaidah'),...lat(k,'nazirah'),...lat(k,'hifdh'),...lat(k,'islamic')]),{trim:1,tab:D});
-  const dd=k=>duaList().map(([i,n])=>({n,...(k.duas?.[i]||{})})).filter(x=>x.s==2&&x.d);
-  for(const m of[...new Set([...known.map(e=>e.d),...ks.flatMap(k=>dd(k).map(x=>x.d))].map(d=>d.slice(0,7)))].sort().reverse()){const[y,n]=m.split('-'),t=new Date(y,n-1,1).toLocaleDateString('en-GB',{month:'long',year:'numeric'});
-    table(t,t+': daily lessons','What was recorded in daily lessons this month.',[['Student',26],['Days recorded',11],['Qa’idah: start of month',24],['Qa’idah: latest',24],['Qa’idah lessons',11],['Nazirah: start of month',32],['Nazirah: latest',32],['Nazirah lessons',11],['Sabaq: start of month',32],['Sabaq: latest',32],['Sabaq lessons',11],['Hifdh revision',11],['Islamic Studies covered',44],['Duas memorised',36]],
-      all.filter(k=>!k.off||known.some(e=>e.sid==k.id&&e.d.startsWith(m))).map(k=>{const es=known.filter(e=>e.sid==k.id&&e.d.startsWith(m)).sort((a,b)=>newer(a,b)?1:-1),qa=es.filter(e=>e.a=='qaidah'),z=es.filter(e=>e.a=='nazirah'),q=es.filter(e=>e.a=='hifdh'&&e.k=='Sabaq'),v=x=>x?long(x).replace(/^Sabaq: /,''):null;
-        return[k.name,new Set(es.map(e=>e.d)).size,v(qa[0]),v(qa.at(-1)),qa.length,v(z[0]),v(z.at(-1)),z.length,v(q[0]),v(q.at(-1)),q.length,es.filter(e=>e.a=='hifdh'&&e.k!='Sabaq').length,[...new Set(es.filter(e=>e.a=='islamic').map(long))].join('\n')||null,dd(k).filter(x=>x.d.startsWith(m)).map(x=>x.n).join(', ')||null]}),{trim:1,tab:D})}
-  const su=e=>e.s?nmS(e.s):null,log=(a,n,cols,f)=>{const l=by(a);if(l.length)table(n,n,'Every daily lesson, newest first.',[['Date',13],['Student',26],...cols,['Result',12],['Note',36]],l.map(e=>[date(e.d),nm(e.sid),...f(e),e.r,e.n]),{trim:1,x:2,tab:D})};
-  log('qaidah','Qaidah lessons',[['Lesson number',11],['Lesson',30],['Page',9]],e=>[e.l,e.l?words(e)[0]:null,e.p]);
-  log('nazirah','Nazirah lessons',[['Surah',20],['From ayah',11],['To ayah',11],['Juz',8],['Page',9]],e=>[su(e),e.f,e.to,e.j,e.p]);
-  log('hifdh','Hifdh lessons',[['Type',12],['Surah',20],['From ayah',11],['To ayah',11],['Juz',8],['Amount',16],['Page',9]],e=>[e.k,su(e),e.f,e.to,e.j,e.m,e.p]);
-  log('islamic','Islamic Studies lessons',[['Book',14],['Lesson covered',46],['Sub-chapters',46]],e=>[e.k,e.n1,e.sn||null]);
+  /* 3. Namaz: kept for Excel only. nz on a student means completed, tested and examined */
+  {const top=3,w=start('Namaz','Namaz','✓ = done. To change a box, tap it and choose ✓ or clear it.',5,top,1);[['Student',26],['Completed',15],['Tested',15],['Examined',15],['Notes',44]].forEach(([t,wd],j)=>{w.getColumn(j+1).width=wd;head(w.getCell(top,j+1),t,j?R:K,j?{}:{a:{horizontal:'left',indent:1}})});w.getRow(top).height=28;
+    ks.forEach((k,i)=>{const r=top+1+i;w.getRow(r).height=24;[k.name,...Array(3).fill(k.nz?'✓':null),null].forEach((v,j)=>{const c=w.getCell(r,j+1),t=j>0&&j<4;c.value=v;font(c,{bold:j<4,size:t?13:11},t?R:K);c.border=box;c.alignment={vertical:'middle',horizontal:t?'center':'left',indent:t?0:1,wrapText:true};if(i%2)fill(c,Z);
+      if(t)c.dataValidation={type:'list',allowBlank:true,formulae:['"✓"'],showErrorMessage:true,errorTitle:'Namaz',error:'Choose ✓ or leave it blank.'}})});
+    if(ks.length)w.addConditionalFormatting({ref:`B${top+1}:D${top+ks.length}`,rules:[{type:'cellIs',operator:'equal',priority:1,formulae:['"✓"'],style:{font:{bold:true,color:{argb:W}},fill:{type:'pattern',pattern:'solid',bgColor:{argb:R}}}}]})}
+
+  /* 4. Exam results: empty boxes to fill in, totals work themselves out */
+  {const sub=['Qa’idah','Nazirah','Hifdh','Islamic Studies','Duas','Namaz'],n=sub.length,L=i=>String.fromCharCode(64+i),top=5,mx=6,a='B',z=L(n+1),w=start('Exam results','Exam results','Type marks in the white boxes. Leave a subject blank if a student did not sit it. You can change the headings and “Marks out of”.',n+5,mx,1);
+    w.getCell(3,1).value='Exam name and date';font(w.getCell(3,1),{bold:true});w.getCell(3,1).alignment={vertical:'middle',indent:1};w.mergeCells(3,2,3,5);const e=w.getCell(3,2);e.border=box;font(e);e.alignment={vertical:'middle',indent:1};w.getRow(3).height=24;w.getRow(4).height=8;
+    [['Student',26],...sub.map(x=>[x,12]),['Total',11],['Out of',11],['Percentage',13],['Comment',44]].forEach(([t,wd],j)=>{w.getColumn(j+1).width=wd;head(w.getCell(top,j+1),t,!j||j>n?K:R,j?{}:{a:{horizontal:'left',indent:1}})});w.getRow(top).height=34;
+    for(let j=1;j<=n+5;j++){const c=w.getCell(mx,j);c.value=j==1?'Marks out of':j<=n+1?100:null;font(c,{bold:true});fill(c,T);c.border=box;c.alignment={vertical:'middle',horizontal:j==1?'left':'center',indent:j==1?1:0}}w.getRow(mx).height=24;
+    ks.forEach((k,i)=>{const r=mx+1+i,g=`${a}${r}:${z}${r}`,m=`${a}$${mx}:${z}$${mx}`,out=`SUMPRODUCT(ISNUMBER(${g})*${m})`;w.getRow(r).height=24;
+      [k.name,...Array(n).fill(null),{formula:`IF(COUNT(${g})=0,"",SUM(${g}))`,result:''},{formula:`IF(COUNT(${g})=0,"",${out})`,result:''},{formula:`IF(COUNT(${g})=0,"",SUM(${g})/${out})`,result:''},null].forEach((v,j)=>{const c=w.getCell(r,j+1);c.value=v;font(c,{bold:!j||j>n&&j<n+4});c.border=box;c.alignment={vertical:'middle',horizontal:j&&j<n+4?'center':'left',indent:j&&j<n+4?0:1,wrapText:true};if(j>n&&j<n+4)fill(c,Z);if(j==n+3)c.numFmt='0.0%';
+        if(j&&j<=n)c.dataValidation={type:'decimal',operator:'between',allowBlank:true,formulae:[0,`${L(j+1)}$${mx}`],showErrorMessage:true,errorTitle:'Exam mark',error:'Enter a number from 0 up to the marks this exam is out of.'}})})}
   return wb.xlsx.writeBuffer()}
 $('xl').onclick=async()=>{if(!live)return toast('Still connecting. Try again in a moment.');const b=$('xl');if(b.disabled)return;b.disabled=true;b.textContent='Making…';
-  try{await flush();const[X,q,logo]=await Promise.all([lib(),db.collection('logs').limit(1000).get(),Uint8Array.from(atob(document.querySelector('header img').src.split(',')[1]),c=>c.charCodeAt(0)).buffer]);
-    if(wait.size)throw Error('unsaved');const n=new Date();window.store.save('Maktab progress '+n.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})+' '+String(n.getHours()).padStart(2,'0')+'.'+String(n.getMinutes()).padStart(2,'0')+'.xlsx',new Blob([await book(X,unpack(q.docs),logo)],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));toast('Excel saved. Open the newest file.')}
+  try{await flush();const[X,logo]=await Promise.all([lib(),Uint8Array.from(atob(document.querySelector('header img').src.split(',')[1]),c=>c.charCodeAt(0)).buffer]);
+    if(wait.size)throw Error('unsaved');const n=new Date();window.store.save('Maktab progress '+n.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})+' '+String(n.getHours()).padStart(2,'0')+'.'+String(n.getMinutes()).padStart(2,'0')+'.xlsx',new Blob([await book(X,logo)],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));toast('Excel saved. Open the newest file.')}
   catch(e){console.error(e);if(e?.code!='declined')toast(e?.message=='unsaved'?'Some progress has not saved yet. Check your connection and try again.':e?.code=='host_unavailable'?'This app cannot save files. Open the tracker in your browser.':'The Excel could not be made. Wait a moment and try again.')}
   finally{b.disabled=false;b.textContent='Excel'}};
 
