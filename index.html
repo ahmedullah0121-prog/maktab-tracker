@@ -42,16 +42,16 @@ header button{background:#fff;border-color:#cfc9c6;color:#1d1d1b}
 <style>
 #board{width:100%;border-collapse:separate;border-spacing:0 4px;table-layout:fixed;margin-bottom:8px}
 #board col:first-child{width:27%}
-#board thead th{padding:0 2px 4px 0;vertical-align:bottom;font-weight:600;text-align:center}
+#board thead th{height:1px;padding:0 2px 4px 0;vertical-align:bottom;font-weight:600;text-align:center}
 #board thead th:first-child{text-align:left;color:var(--mute);padding-bottom:10px}
-.seg{background:var(--red);color:#fff;min-height:58px;display:flex;flex-direction:column;justify-content:center;line-height:1.1;font-size:clamp(13px,2.6vw,17px);padding:6px 10px;clip-path:polygon(0 0,calc(100% - 8px) 0,100% 50%,calc(100% - 8px) 100%,0 100%,8px 50%)}
+.seg{background:var(--red);color:#fff;min-height:74px;height:100%;display:flex;flex-direction:column;justify-content:center;line-height:1.1;font-size:clamp(13px,2.6vw,17px);padding:6px 10px;clip-path:polygon(0 0,calc(100% - 8px) 0,100% 50%,calc(100% - 8px) 100%,0 100%,8px 50%)}
 .seg small{font-size:13px;font-weight:500;margin-top:3px}
 #board tbody th,#board tbody td{padding:0;border-bottom:1px solid var(--line);height:60px}
 #board tbody td{padding-left:4px}
 #board button{width:100%;height:100%;min-height:56px;border:0;border-radius:6px;padding:4px 2px;background:none;line-height:1.2;overflow:hidden}
 #board tbody th button{text-align:left;padding:4px 6px 4px 0;font-size:clamp(14px,3.8vw,17px)}
 #board td button{font-size:clamp(13px,3.2vw,16px)}
-#board td button span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#board td button span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.15}
 #board td button small{display:block;font-size:13px;font-weight:500;color:var(--mute);overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.1}
 #board td button.now{background:var(--red);color:#fff}#board td button.now small{color:#fff}
 #board td button.none{color:var(--mute);font-weight:500}
@@ -133,7 +133,7 @@ label{display:block;margin-bottom:16px}
 </style>
 <dialog id="wel" aria-labelledby="welT"><div class="logo"><img id="wLogo" alt="As-Suffa Education"></div><div class="w"><p>Assalamu alaikum</p><h2 id="welT"></h2><p id="welM"></p><div class="bar" aria-hidden="true"><i></i><i></i><i></i></div><p id="welC"></p><button id="welGo">Open my class</button></div></dialog>
 <dialog id="acc" aria-labelledby="accT"><div class="dh"><h2 id="accT">Account</h2><button id="accX">Close</button></div><div class="db"><p id="accW"></p><form id="pwF"><label><b>New password (at least 10 characters)</b><input id="pw1" type="password" autocomplete="new-password" minlength="10" maxlength="72" required></label><button id="pwB">Change password</button></form><p id="accM" role="status"></p><div class="pick" style="margin-top:8px"><button id="seeW">See my welcome page</button><button id="out">Sign out</button></div><div id="adm" hidden><h3 style="font-size:19px;margin:28px 0 8px">Teachers</h3><p class="hint" style="margin-top:0">Approve new logins here. Choose a class at the top of the main screen to open it.</p><div id="tl"></div></div></div></dialog>
-<dialog id="kid" aria-labelledby="kidName"><div class="dh"><button id="prev" aria-label="Previous student">‹</button><h2 id="kidName"></h2><button id="next" aria-label="Next student">›</button><button id="kidX">Close</button></div><div class="tabs" role="tablist" id="tabs"></div><div class="db" id="kidB"><button type="button" id="toOv">Tick off overall progress</button><form id="form" novalidate></form><div id="hist"></div></div><div class="df" id="kidF"><button id="save">Save</button><button id="saveN" class="pri">Save, next child</button></div></dialog>
+<dialog id="kid" aria-labelledby="kidName"><div class="dh"><button id="prev" aria-label="Previous student">‹</button><h2 id="kidName"></h2><button id="next" aria-label="Next student">›</button><button id="kidX">Close</button></div><div class="tabs" role="tablist" id="tabs"></div><div class="db" id="kidB"><button type="button" id="toOv">Tick off overall progress</button><form id="form" novalidate></form><div id="duas"></div><div id="hist"></div></div><div class="df" id="kidF"><button id="save">Save</button><button id="saveN" class="pri">Save, next child</button></div></dialog>
 <style>
 
 .tk{display:flex;gap:6px;margin-bottom:6px}
@@ -150,6 +150,7 @@ label{display:block;margin-bottom:16px}
 .dua small{display:block;font-size:14px;font-weight:500;color:var(--mute)}.dua.s2 small{color:#fff}
 .sum{font-size:19px;font-weight:600;margin:0 0 12px}
 .meter{height:12px;background:var(--soft);margin:0 0 16px;clip-path:polygon(0 0,calc(100% - 6px) 0,100% 50%,calc(100% - 6px) 100%,0 100%)}.meter i{display:block;height:100%;background:var(--red)}
+#ovT button{font-size:13px;padding:8px 9px}
 #ovB h3{font-size:17px;margin:22px 0 8px}#ovB textarea{min-height:120px;resize:vertical}
 #board tbody th small{display:block;font-size:13px;font-weight:500;color:var(--mute)}
 </style>
@@ -311,7 +312,7 @@ const h=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const S='Al-Fatihah 7|Al-Baqarah 286|Ali Imran 200|An-Nisa 176|Al-Ma\'idah 120|Al-An\'am 165|Al-A\'raf 206|Al-Anfal 75|At-Tawbah 129|Yunus 109|Hud 123|Yusuf 111|Ar-Ra\'d 43|Ibrahim 52|Al-Hijr 99|An-Nahl 128|Al-Isra 111|Al-Kahf 110|Maryam 98|Ta-Ha 135|Al-Anbiya 112|Al-Hajj 78|Al-Mu\'minun 118|An-Nur 64|Al-Furqan 77|Ash-Shu\'ara 227|An-Naml 93|Al-Qasas 88|Al-Ankabut 69|Ar-Rum 60|Luqman 34|As-Sajdah 30|Al-Ahzab 73|Saba 54|Fatir 45|Ya-Sin 83|As-Saffat 182|Sad 88|Az-Zumar 75|Ghafir 85|Fussilat 54|Ash-Shura 53|Az-Zukhruf 89|Ad-Dukhan 59|Al-Jathiyah 37|Al-Ahqaf 35|Muhammad 38|Al-Fath 29|Al-Hujurat 18|Qaf 45|Adh-Dhariyat 60|At-Tur 49|An-Najm 62|Al-Qamar 55|Ar-Rahman 78|Al-Waqi\'ah 96|Al-Hadid 29|Al-Mujadilah 22|Al-Hashr 24|Al-Mumtahanah 13|As-Saff 14|Al-Jumu\'ah 11|Al-Munafiqun 11|At-Taghabun 18|At-Talaq 12|At-Tahrim 12|Al-Mulk 30|Al-Qalam 52|Al-Haqqah 52|Al-Ma\'arij 44|Nuh 28|Al-Jinn 28|Al-Muzzammil 20|Al-Muddaththir 56|Al-Qiyamah 40|Al-Insan 31|Al-Mursalat 50|An-Naba 40|An-Nazi\'at 46|Abasa 42|At-Takwir 29|Al-Infitar 19|Al-Mutaffifin 36|Al-Inshiqaq 25|Al-Buruj 22|At-Tariq 17|Al-A\'la 19|Al-Ghashiyah 26|Al-Fajr 30|Al-Balad 20|Ash-Shams 15|Al-Layl 21|Ad-Duha 11|Ash-Sharh 8|At-Tin 8|Al-Alaq 19|Al-Qadr 5|Al-Bayyinah 8|Az-Zalzalah 8|Al-Adiyat 11|Al-Qari\'ah 11|At-Takathur 8|Al-Asr 3|Al-Humazah 9|Al-Fil 5|Quraysh 4|Al-Ma\'un 7|Al-Kawthar 3|Al-Kafirun 6|An-Nasr 3|Al-Masad 5|Al-Ikhlas 4|Al-Falaq 5|An-Nas 6'.split('|').map(x=>{const i=x.lastIndexOf(' ');return[x.slice(0,i),+x.slice(i+1)]});
 const J=[[1,1],[2,142],[2,253],[3,93],[4,24],[4,148],[5,82],[6,111],[7,88],[8,41],[9,93],[11,6],[12,53],[15,1],[17,1],[18,75],[21,1],[23,1],[25,21],[27,56],[29,46],[33,31],[36,28],[39,32],[41,47],[46,1],[51,31],[58,1],[67,1],[78,1]];
 const juz=(s,a)=>J.filter(([x,y])=>x<s||x==s&&y<=a).length;
-const A=[['nazirah','Nazirah'],['hifdh','Hifdh'],['islamic','Islamic Studies'],['duas','Duas']];
+const A=[['qaidah','Qa’idah'],['nazirah','Nazirah'],['hifdh','Hifdh'],['islamic','Islamic Studies & Duas']];
 const KIND=['Sabaq','Sabqi','Manzil'],KH={Sabaq:'New lesson',Sabqi:'Recent revision',Manzil:'Older revision'};
 const RATE=['Excellent','Good','Fair','Repeat'],AMT=['Quarter','Half','Three quarters','Whole juz'];
 const DUAS=[['eat1','Before eating'],['eat2','After eating'],['sleep','Before sleeping'],['wake','Upon waking'],['wc1','Entering the toilet'],['wc2','Leaving the toilet'],['wudu1','Before wudu'],['wudu2','After wudu'],['masjid1','Entering the masjid'],['masjid2','Leaving the masjid'],['home1','Entering the home'],['home2','Leaving the home'],['dress','Getting dressed'],['mirror','Looking in the mirror'],['sneeze','When sneezing and replying'],['travel','Travelling'],['adhan','After the adhan'],['parents','For parents'],['ilm','For increase in knowledge'],['qunut','Dua Qunut']];
@@ -319,7 +320,7 @@ const iso=(d=new Date())=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,
 const nice=d=>{const[y,m,x]=d.split('-');return new Date(y,m-1,x).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})};
 const nid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const msg=t=>{$('msg').hidden=!t;$('msg').textContent=t||''};
-let db,all=[],extra=[],live=false,only=false,cur=null,tab='nazirah',hist=[],histP=null,histOk=false,edit=null,busy=false,today=iso(),form={};
+let db,all=[],extra=[],live=false,only=false,cur=null,tab='qaidah',hist=[],histP=null,histOk=false,edit=null,busy=false,today=iso(),form={};
 const kids=()=>all.filter(k=>!k.off);
 const duaList=()=>[...DUAS,...extra];
 
@@ -329,7 +330,7 @@ const newer=(a,b)=>a.d>b.d||a.d==b.d&&a.t>b.t;
 const pick=es=>es.reduce((m,e)=>!m||newer(e,m)?e:m,null);
 const range=e=>e.s+':'+e.f+(e.to!=e.f?'–'+e.to:'');
 function words(e){
-  if(e.a=='nazirah'&&e.k=='Qaidah')return['Qa’idah',[e.l&&'Lesson '+e.l,e.p&&'p. '+e.p].filter(Boolean).join(', ')];
+  if(e.k=='Qaidah')return e.l?[qL()[e.l-1]||'Lesson '+e.l,e.p?'p. '+e.p:'']:['Page '+e.p,''];
   if(e.a=='islamic')return[e.k,e.n1||''];
   if(e.a=='hifdh'&&e.k=='Manzil')return['Juz '+e.j,e.m];
   return[S[e.s-1][0],range(e)];
@@ -338,7 +339,8 @@ const long=e=>{const w=words(e);return(e.a=='hifdh'?e.k+': ':'')+w[0]+(w[1]?(e.a
 const ents=(k,a)=>Object.values(k.latest||{}).filter(e=>e&&e.a==a);
 const nDua=k=>duaList().filter(([i])=>k.duas?.[i]?.s==2).length;
 function cell(k,a){
-  if(a=='duas'){const n=nDua(k),any=duaList().some(([i])=>k.duas?.[i]?.s);return{now:duaList().some(([i])=>k.duas?.[i]?.s&&k.duas[i].d==today),w:any?[n+'/'+duaList().length,'learnt']:null}}
+  if(a=='islamic'){const n=nDua(k),any=duaList().some(([i])=>k.duas?.[i]?.s),e=pick(ents(k,a)),w=e&&words(e);
+    return{now:ents(k,a).some(x=>x.d==today)||duaList().some(([i])=>k.duas?.[i]?.s&&k.duas[i].d==today),w:e?[w[0],e.r=='Repeat'?'Repeat':w[1],any?n+'/'+duaList().length+' duas':'']:any?[n+'/'+duaList().length,'duas']:null}}
   const es=ents(k,a);if(!es.length)return{w:null};
   const e=a=='hifdh'&&k.latest.hifdh_Sabaq||pick(es),w=words(e);
   return{now:es.some(x=>x.d==today),w:[w[0],e.r=='Repeat'?'Repeat':w[1]]};
@@ -355,22 +357,23 @@ function draw(){
   const ks=kids();$('board').hidden=$('key').hidden=!ks.length;
   if(live)msg(window.store.failed()?'Can’t reach the database. You may be seeing old records. Trying again…':ks.length?(only&&!shown().length?'Everyone has something recorded today.':''):'No students yet. Tap Students to add your class.');
   $('heads').innerHTML='<th scope="col">Student</th>'+A.map(([a,n])=>`<th scope="col"><div class="seg">${n}<small>${ks.filter(k=>cell(k,a).now).length}/${ks.length}</small></div></th>`).join('');
-  $('rows').innerHTML=shown().map(k=>`<tr><th scope="row"><button data-k="${h(k.id)}">${h(k.name)}</button></th>`+A.map(([a,n])=>{const c=cell(k,a);return`<td><button data-k="${h(k.id)}" data-a="${a}" class="${c.now?'now':c.w?'':'none'}" aria-label="${h(k.name+', '+n+', '+(c.w?c.w.join(' '):'nothing yet'))}">${c.w?`<span>${h(c.w[0])}</span><small>${h(c.w[1])}</small>`:'Add'}</button></td>`}).join('')+'</tr>').join('');
+  $('rows').innerHTML=shown().map(k=>`<tr><th scope="row"><button data-k="${h(k.id)}">${h(k.name)}</button></th>`+A.map(([a,n])=>{const c=cell(k,a);return`<td><button data-k="${h(k.id)}" data-a="${a}" class="${c.now?'now':c.w?'':'none'}" aria-label="${h(k.name+', '+n+', '+(c.w?c.w.join(' '):'nothing yet'))}">${c.w?`<span>${h(c.w[0])}</span><small>${h(c.w[1])}</small>${c.w[2]?`<small>${h(c.w[2])}</small>`:''}`:'Add'}</button></td>`}).join('')+'</tr>').join('');
 }
-$('rows').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(mode!='day'&&b.dataset.a!='duas')openOv(b.dataset.k,b.dataset.a||(ot=='sum'?'n':ot));else open_(b.dataset.k,b.dataset.a||tab)};
+$('rows').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(mode!='day')openOv(b.dataset.k,b.dataset.a||(ot=='sum'?'q':ot));else open_(b.dataset.k,b.dataset.a||tab)};
 $('filt').onclick=()=>{only=!only;$('filt').setAttribute('aria-pressed',only);$('filt').textContent=only?'Show everyone':'Not done today';draw()};
 
 /* overall progress: kept on each student as ov = {n: surahs read, h: surahs memorised, t: topics, g: grade, c: comment, d: date} */
 const tick=(at,v,name,w,sub)=>`<div class="tk s${v}" ${at}><button type="button" class="tb" role="checkbox" aria-checked="${v==2?'true':v?'mixed':'false'}"><i aria-hidden="true"></i><span>${h(name)}${sub?`<small>${h(sub)}</small>`:''}</span></button><button type="button" class="ts" aria-pressed="${v==1}" aria-label="${h(w[1]+': '+name)}">${w[1]}</button></div>`;
 const ticked=b=>{const r=b.closest('.tk'),v=r.classList.contains('s2')?2:r.classList.contains('s1')?1:0;return b.classList.contains('ts')?(v==1?0:1):(v==2?0:2)};
 const setTick=(r,v)=>{r.className='tk s'+v;r.querySelector('.tb').setAttribute('aria-checked',v==2?'true':v?'mixed':'false');r.querySelector('.ts').setAttribute('aria-pressed',v==1)};
-const GRADE=['Excellent','Good','Fair','Needs support'],OV={n:['Not started','Reading','Completed'],h:['Not started','Memorising','Memorised'],t:['Not started','Learning','Completed']};
+const GRADE=['Excellent','Good','Fair','Needs support'],OV={q:['Not started','Learning','Completed'],n:['Not started','Reading','Completed'],h:['Not started','Memorising','Memorised'],t:['Not started','Learning','Completed']};
 const AY=S.reduce((m,x)=>m+x[1],0),wait=new Map();
 const wk=(sid,g,i)=>[window.store.who(),sid,g,i].join('|');
 const raw=(k,g,i='')=>{const w=wait.get(wk(k.id,g,i));return w?w.v:i===''?k.ov?.[g]:k.ov?.[g]?.[i]};
 const mark=(k,g,i)=>{const v=raw(k,g,i);return v==1||v==2?v:0};
 const grade=k=>GRADE.includes(raw(k,'g'))?raw(k,'g'):'';
 const note=k=>String(raw(k,'c')||'');
+const qL=()=>{const l=topics.find(t=>t.id=='qaidah')?.L;return Array.isArray(l)?l.map(String):[]},qDone=(k,v=2)=>qL().filter((_,i)=>mark(k,'q',i+1)==v).length;
 const tops=()=>topics.filter(t=>!t.off);
 const bookOf=t=>typeof t.b=='string'&&t.b?t.b:'Other topics',books=()=>[...new Set(tops().map(bookOf))];
 const byBook=(a,b)=>(bookOf(a)=='Other topics')-(bookOf(b)=='Other topics')||bookOf(a).localeCompare(bookOf(b),'en',{numeric:true})||a.t-b.t;
@@ -392,16 +395,16 @@ window.addEventListener('beforeunload',e=>{if(wait.size){flush();e.preventDefaul
 function drawAll(){
   const ks=kids(),nt=tops().length;$('board').hidden=!ks.length;$('key').hidden=true;
   if(live)msg(ks.length?'':'No students yet. Tap Students to add your class.');
-  $('heads').innerHTML='<th scope="col">Student</th>'+[['Nazirah','surahs'],['Hifdh','surahs'],['Islamic Studies','topics'],['Duas','learnt']].map(([n,x])=>`<th scope="col"><div class="seg">${n}<small>${x}</small></div></th>`).join('');
+  $('heads').innerHTML='<th scope="col">Student</th>'+[['Qa’idah','lessons'],['Nazirah','surahs'],['Hifdh','surahs'],['Islamic Studies & Duas','topics']].map(([n,x])=>`<th scope="col"><div class="seg">${n}<small>${x}</small></div></th>`).join('');
   const td=(k,a,x,y,none,lab)=>`<td><button data-k="${h(k.id)}" data-a="${a}" class="${none?'none':''}" aria-label="${h(k.name+', '+lab+', '+x+' '+y)}"><span>${h(x)}</span><small>${h(y)}</small></button></td>`;
-  $('rows').innerHTML=ks.map(k=>{const n=full(k,'n'),np=part(k,'n'),m=full(k,'h'),mp=part(k,'h'),t=tDone(k),tp=tDone(k,1),d=nDua(k);
-    return`<tr><th scope="row"><button data-k="${h(k.id)}">${h(k.name)}<small>${h(grade(k))}</small></button></th>`+td(k,'n',n+'/114',np?np+' started':'',!n&&!np,'Nazirah surahs')+td(k,'h',m+'/114',mp?mp+' started':'',!m&&!mp,'Hifdh surahs')+td(k,'t',nt?t+'/'+nt:'Add',tp?tp+' started':'',!t&&!tp,'Islamic Studies topics')+td(k,'duas',d+'/'+duaList().length,'',!d,'Duas')+'</tr>'}).join('')}
+  $('rows').innerHTML=ks.map(k=>{const n=full(k,'n'),np=part(k,'n'),m=full(k,'h'),mp=part(k,'h'),t=tDone(k),d=nDua(k),ql=qL().length,q=qDone(k),qp=qDone(k,1);
+    return`<tr><th scope="row"><button data-k="${h(k.id)}">${h(k.name)}<small>${h(grade(k))}</small></button></th>`+td(k,'q',ql?q+'/'+ql:'Add',qp?qp+' started':'',!q&&!qp,'Qa’idah lessons')+td(k,'n',n+'/114',np?np+' started':'',!n&&!np,'Nazirah surahs')+td(k,'h',m+'/114',mp?mp+' started':'',!m&&!mp,'Hifdh surahs')+td(k,'t',nt?t+'/'+nt:d+'/'+duaList().length,nt?d+'/'+duaList().length+' duas':'duas',!t&&!d,'Islamic Studies topics')+'</tr>'}).join('')}
 $('mode').onchange=e=>{mode=e.target.value;draw()};
 
 /* overall progress sheet for one student */
-const OT=[['n','Nazirah'],['h','Hifdh'],['t','Islamic Studies'],['sum','Summary']];
-let oid=null,ot='n',jz='',tb='',ohist=null,tedit=false;
-function openOv(id,t){flush();oid=id;ot=t;tedit=false;ohist=null;$('ovN').textContent=kid(id).name;$('ovS').textContent='';if(!$('ov').open)$('ov').showModal();
+const OT=[['q','Qa’idah'],['n','Nazirah'],['h','Hifdh'],['t','Islamic Studies & Duas'],['sum','Overall']];
+let qed=false,oid=null,ot='q',jz='',tb='',ohist=null,tedit=false;
+function openOv(id,t){flush();qed=false;oid=id;ot=t;tedit=false;ohist=null;$('ovN').textContent=kid(id).name;$('ovS').textContent='';if(!$('ov').open)$('ov').showModal();
   load(id).then(l=>{if(oid==id){ohist=l;if(ot=='n'||ot=='h')drawOv(true)}}).catch(()=>{});drawOv()}
 function cover(g){ // ayahs already recorded in daily lessons, per surah
   const m={};for(const e of ohist||[])if(e.s&&(g=='n'?e.a=='nazirah':e.a=='hifdh'&&e.k=='Sabaq')&&e.r!='Repeat'){const x=m[e.s]??=new Set();for(let a=e.f;a<=Math.min(e.to,S[e.s-1][1]);a++)x.add(a)}return m}
@@ -409,36 +412,45 @@ const row=(g,i,name,sub)=>tick(`data-g="${g}" data-i="${h(i)}"`,mark(kid(oid),g,
 const inJuz=j=>{const a=J[j-1],b=J[j]||[115,1];return S.map((x,i)=>i+1).filter(n=>n>=a[0]&&(n<b[0]||n==b[0]&&b[1]>1))};
 const list=()=>jz?inJuz(+jz):S.map((x,i)=>i+1);
 function head(g){const k=kid(oid),n=full(k,g),p=part(k,g),c=share(k,g);return`${n} of 114 surahs ${g=='n'?'completed':'memorised'}${p?`, ${p} started`:''}. ${n?(c*100<1?'Less than 1':Math.round(c*100))+'% of the Qur’an by ayah.':''}`}
-const thead=()=>`${tDone(kid(oid))} of ${tops().length} topics completed.`;
-function nums(){const k=kid(oid),m=$('ovM');if(!m)return;const g=ot;$('ovH').textContent=g=='t'?thead():head(g);m.style.width=(g=='t'?tDone(k)/(tops().length||1):share(k,g))*100+'%'}
+const thead=()=>(tops().length?`${tDone(kid(oid))} of ${tops().length} topics completed. `:'')+`${nDua(kid(oid))} of ${duaList().length} duas memorised.`,qhead=()=>qL().length?`${qDone(kid(oid))} of ${qL().length} lessons completed.`:'No lesson list yet.';
+function nums(){const k=kid(oid),m=$('ovM');if(!m)return;const g=ot;$('ovH').textContent=g=='t'?thead():g=='q'?qhead():head(g);m.style.width=(g=='t'?(tDone(k)+nDua(k))/(tops().length+duaList().length||1):g=='q'?qDone(k)/(qL().length||1):share(k,g))*100+'%'}
 function drawOv(keep){const k=kid(oid);if(!k)return;const top=$('ovB').scrollTop;
   $('ovT').innerHTML=OT.map(([a,n])=>`<button role="tab" id="ot-${a}" aria-selected="${a==ot}" data-t="${a}">${n}</button>`).join('');let o='';
   const bar='<p class="sum" id="ovH"></p><div class="meter" aria-hidden="true"><i id="ovM"></i></div>';
-  if(ot=='n'||ot=='h'){const c=cover(ot);
+  if(ot=='q'){const l=qL();
+    o=!l.length?`<p class="sum">Set up your Qa’idah</p><p class="hint" style="margin:0 0 14px">This makes a lesson list for the whole class. You can name the lessons afterwards.</p><form id="qF"><label><b>How many lessons are in your Qa’idah?</b><input id="qN" type="number" inputmode="numeric" min="1" max="100"></label><button class="pri">Make the lesson list</button></form>`
+      :qed?`<form id="qE"><label><b>Lesson names, one on each line</b><textarea id="qT" style="min-height:320px">${h(l.join('\n'))}</textarea></label><p class="hint">Keep the lessons in the same order, because ticks stay with the line number. Add new lessons at the end.</p><div class="pick"><button class="pri">Save the list</button><button type="button" id="qC">Cancel</button></div></form>`
+      :bar+`<div class="pick" style="margin-bottom:8px"><button type="button" id="ovA">Mark all as completed</button><button type="button" id="qB">Edit lesson names</button></div><p class="hint" style="margin:0 0 14px">Tick a lesson when it is completed. Tap Learning if it is still in progress.</p>`+l.map((n,i)=>row('q',i+1,n)).join('')}
+  else if(ot=='n'||ot=='h'){const c=cover(ot);
     o=bar+`<label><b>Show</b><select id="ovJ"><option value="">All 114 surahs</option>${J.map((_,i)=>`<option value="${i+1}" ${jz==i+1?'selected':''}>Juz ${i+1}</option>`).join('')}</select></label><div class="pick" style="margin-bottom:8px"><button type="button" id="ovF">Fill in from daily lessons</button><button type="button" id="ovA">Mark all shown as ${OV[ot][2].toLowerCase()}</button></div><p class="hint" style="margin:0 0 14px">Tick a surah when it is ${OV[ot][2].toLowerCase()}. Tap ${OV[ot][1]} if it is still in progress.</p>`
       +list().map(n=>{const x=c[n]?.size;return row(ot,n,n+'. '+S[n-1][0],x?`${x} of ${S[n-1][1]} ayahs recorded`:'')}).join('')}
-  else if(ot=='t'){const ts=tops(),bk=bookOf,bs=books();if(!bs.includes(tb))tb='';const see=tb?ts.filter(t=>bk(t)==tb):ts;
-    o=(ts.length?bar+'<p class="hint" style="margin:0 0 4px">Tick a topic when it is completed. Topics are shared by the whole class, and each student has their own ticks.</p>'+(bs.length>1?`<label style="margin:12px 0 0"><b>Show</b><select id="ovK"><option value="">All books</option>${bs.map(x=>`<option ${x==tb?'selected':''}>${h(x)}</option>`).join('')}</select></label>`:''):'<p class="sum">No topics yet</p><p class="hint" style="margin:0 0 14px">Add the topics you teach. They appear for every student in this class.</p>')
+  else if(ot=='t'){const ts=tops(),bk=bookOf,bs=books();if(!bs.includes(tb)&&tb!='Duas')tb='';const see=tb?ts.filter(t=>bk(t)==tb):ts;
+    o=(ts.length?bar+'<p class="hint" style="margin:0 0 4px">Tick a topic when it is completed. Topics are shared by the whole class, and each student has their own ticks.</p>'+(bs.length?`<label style="margin:12px 0 0"><b>Show</b><select id="ovK"><option value="">Everything</option>${[...bs,'Duas'].map(x=>`<option ${x==tb?'selected':''}>${h(x)}</option>`).join('')}</select></label>`:''):bar+'<p class="hint" style="margin:0 0 14px">Add the topics you teach at the bottom. They appear for every student in this class.</p>')
       +bs.map(u=>{const l=see.filter(t=>bk(t)==u);return l.length?`<h3>${h(u)}</h3>`+l.map((t,i)=>tedit?`<div class="stu"><input data-tn="${h(t.id)}" value="${h(t.name)}" aria-label="Topic name" maxlength="80"><button type="button" data-tm="${h(t.id)}" data-by="-1" aria-label="Move up" ${i?'':'disabled'}>↑</button><button type="button" data-tm="${h(t.id)}" data-by="1" aria-label="Move down" ${i<l.length-1?'':'disabled'}>↓</button><button type="button" data-tx="${h(t.id)}">Remove</button></div>`:row('t',t.id,t.name)).join(''):''}).join('')
-      +`<h3>Add a topic</h3><form id="ovTF"><label><b>Book</b><input id="tK" maxlength="40" value="${h(tb||bs.at(-1)||'')}" placeholder="For example, Book 5"></label><label><b>Topic</b><input id="tN" maxlength="80" placeholder="For example, wudu"></label><div class="pick"><button class="pri">Add topic</button>${ts.length?`<button type="button" id="tE">${tedit?'Finish editing':'Edit topics'}</button>`:''}</div></form>`}
-  else o=`<fieldset><legend>Overall grade</legend>${radios('og',GRADE,grade(k))}</fieldset><label><b>Overall comment</b><textarea id="ovC" maxlength="1000" placeholder="How is this student doing overall?">${h(note(k))}</textarea></label><h3>So far</h3><p>Nazirah: ${h(head('n'))}</p><p>Hifdh: ${h(head('h'))}</p><p>Islamic Studies: ${h(thead())}</p><p>Duas: ${nDua(k)} of ${duaList().length} memorised.</p>`;
+      +(!tb||tb=='Duas'?'<h3>Duas</h3>'+duaList().map(([i,n])=>tick(`data-g="d" data-i="${h(i)}"`,k.duas?.[i]?.s||0,n,DS)).join(''):'')+`<h3>Add a topic</h3><form id="ovTF"><label><b>Book</b><input id="tK" maxlength="40" value="${h(tb&&tb!='Duas'?tb:bs.at(-1)||'')}" placeholder="For example, Book 5"></label><label><b>Topic</b><input id="tN" maxlength="80" placeholder="For example, wudu"></label><div class="pick"><button class="pri">Add topic</button>${ts.length?`<button type="button" id="tE">${tedit?'Finish editing':'Edit topics'}</button>`:''}</div></form>`}
+  else o=`<fieldset><legend>Overall grade</legend>${radios('og',GRADE,grade(k))}</fieldset><label><b>Overall comment</b><textarea id="ovC" maxlength="1000" placeholder="How is this student doing overall?">${h(note(k))}</textarea></label><h3>So far</h3><p>Qa’idah: ${h(qhead())}</p><p>Nazirah: ${h(head('n'))}</p><p>Hifdh: ${h(head('h'))}</p><p>Islamic Studies and Duas: ${h(thead())}</p>`;
   $('ovB').innerHTML=o;nums();$('ovB').scrollTop=keep?top:0}
-$('ovT').onclick=e=>{const b=e.target.closest('button');if(b){ot=b.dataset.t;tedit=false;drawOv();$('ot-'+ot).focus()}};
+$('ovT').onclick=e=>{const b=e.target.closest('button');if(b){ot=b.dataset.t;tedit=qed=false;drawOv();$('ot-'+ot).focus()}};
 const ostep=n=>{const l=kids(),i=l.findIndex(k=>k.id==oid);openOv(l[(i+n+l.length)%l.length].id,ot)};
 $('ovP').onclick=()=>ostep(-1);$('ovX2').onclick=()=>ostep(1);$('ovX').onclick=()=>$('ov').close();
-$('toOv').onclick=()=>{const i=cur,t={nazirah:'n',hifdh:'h',islamic:'t',duas:'sum'}[tab];$('kid').close();openOv(i,t)};$('ov').onclose=()=>{flush();draw()};
+$('toOv').onclick=()=>{const i=cur,t={qaidah:'q',nazirah:'n',hifdh:'h',islamic:'t'}[tab];$('kid').close();openOv(i,t)};$('ov').onclose=()=>{flush();draw()};
 function many(set,txt){const k=kid(oid),g=ot,old=set.map(([i])=>[i,mark(k,g,i)]);for(const[i,v]of set)put(k,g,i,v);drawOv(true);
   toast(txt,()=>{for(const[i,v]of old)put(k,g,i,v);if($('ov').open&&oid==k.id)drawOv(true)})}
 $('ovB').onclick=async e=>{const b=e.target.closest('button');if(!b)return;const k=kid(oid);
-  const tr=b.closest('.tk');if(tr){const{g,i}=tr.dataset,v=ticked(b);put(k,g,i,v);setTick(tr,v);nums();return}
-  if(b.id=='ovA'){const x=list().filter(n=>mark(k,ot,n)!=2).map(n=>[n,2]);x.length?many(x,`${x.length} surah${x.length==1?'':'s'} marked`):toast('These are already marked');return}
+  const tr=b.closest('.tk');if(tr?.dataset.g=='d'){setDua(oid,tr,b);return}if(tr){const{g,i}=tr.dataset,v=ticked(b);put(k,g,i,v);setTick(tr,v);nums();return}
+  if(b.id=='qB'||b.id=='qC'){qed=b.id=='qB';drawOv();return}
+  if(b.id=='ovA'){const u=ot=='q'?'lesson':'surah',x=(ot=='q'?qL().map((_,i)=>i+1):list()).filter(n=>mark(k,ot,n)!=2).map(n=>[n,2]);x.length?many(x,`${x.length} ${u}${x.length==1?'':'s'} marked`):toast('These are already marked');return}
   if(b.id=='ovF'){if(!ohist)return toast('Still loading the lessons. Try again in a moment.');const c=cover(ot),x=Object.entries(c).map(([n,a])=>[+n,a.size>=S[n-1][1]?2:1]).filter(([n,v])=>v>mark(k,ot,n));x.length?many(x,`${x.length} surah${x.length==1?'':'s'} filled in`):toast('Nothing new in the daily lessons');return}
   if(b.id=='tE'){tedit=!tedit;drawOv(true);return}
   if(b.dataset.tm){const t=topics.find(x=>x.id==b.dataset.tm),l=tops().filter(x=>bookOf(x)==bookOf(t)),i=l.indexOf(t),o=l[i+ +b.dataset.by],by=b.dataset.by;if(!o)return;
     const ids=l.map(x=>x.id);[ids[i],ids[i+ +by]]=[ids[i+ +by],ids[i]];const ts=l.map(x=>x.t);for(let j=1;j<ts.length;j++)if(ts[j]<=ts[j-1])ts[j]=ts[j-1]+1;
     if(await run(async()=>{for(let j=0;j<ids.length;j++){const x=topics.find(y=>y.id==ids[j]);if(x.t!=ts[j]){await db.doc('topics/'+x.id).update({t:ts[j]});x.t=ts[j]}}topics.sort(byBook)})){drawOv(true);const n=[...$('ovB').querySelectorAll('[data-tm]')].find(y=>y.dataset.tm==t.id&&y.dataset.by==by);(n?.disabled?null:n)?.focus()}return}
   if(b.dataset.tx){if(await run(()=>db.doc('topics/'+b.dataset.tx).update({off:true})))toast('Topic removed',()=>run(()=>db.doc('topics/'+b.dataset.tx).update({off:false})))}};
-$('ovB').onsubmit=async e=>{e.preventDefault();const n=$('tN').value.trim(),u=$('tK').value.trim();if(!n)return;
+$('ovB').onsubmit=async e=>{e.preventDefault();
+  if(e.target.id=='qF'||e.target.id=='qE'){const c=Math.floor(+($('qN')?.value||0)),l=e.target.id=='qF'?(c>0&&c<=100?Array.from({length:c},(_,i)=>'Lesson '+(i+1)):[]):$('qT').value.split('\n').map(x=>x.trim().slice(0,80)).filter(Boolean).slice(0,100);
+    if(!l.length)return toast(e.target.id=='qF'?'Enter a number from 1 to 100':'Keep at least one lesson');
+    if(await run(()=>db.doc('topics/qaidah').set({name:'Qaidah lessons',t:0,off:true,L:l}))){const x=topics.find(t=>t.id=='qaidah');if(x)x.L=l;else topics.push({id:'qaidah',name:'Qaidah lessons',t:0,off:true,L:l});qed=false;drawOv();toast('Lesson list saved for the whole class')}return}
+  const n=$('tN').value.trim(),u=$('tK').value.trim();if(!n)return;
   const x=topics.find(t=>(t.b||'').toLowerCase()==u.toLowerCase()&&t.name.toLowerCase()==n.toLowerCase());if(x&&!x.off)return toast('That topic is already there');
   if(await run(()=>x?db.doc('topics/'+x.id).update({off:false}):db.doc('topics/'+nid()).set({name:n,b:topics.find(t=>(t.b||'').toLowerCase()==u.toLowerCase())?.b||u,t:Math.max(0,...topics.map(t=>+t.t||0))+1,off:false}))){drawOv(true);$('tK').value=u;$('tN').focus();toast('Topic added for the whole class')}};
 $('ovB').onchange=e=>{const t=e.target;if(t.id=='ovK'){tb=t.value;drawOv();$('ovK').focus()}else if(t.id=='ovJ'){jz=t.value;drawOv();$('ovJ').focus()}else if(t.name=='og')put(kid(oid),'g','',t.value);
@@ -475,8 +487,8 @@ function open_(id,a){cur=id;tab=a;edit=null;form={};$('kidName').textContent=kid
   paint()}
 function paint(){
   $('tabs').innerHTML=A.map(([a,n])=>`<button role="tab" id="tab-${a}" aria-selected="${a==tab}" data-a="${a}">${n}</button>`).join('');
-  $('kidF').hidden=tab=='duas';$('saveN').hidden=!!edit;$('save').textContent=edit?'Save changes':'Save';
-  $('kidB').scrollTop=0;tab=='duas'?drawDuas():drawForm();drawHist()}
+  $('saveN').hidden=!!edit;$('save').textContent=edit?'Save changes':'Save';
+  $('kidB').scrollTop=0;drawForm();tab=='islamic'?drawDuas():$('duas').innerHTML='';drawHist()}
 $('tabs').onclick=e=>{const b=e.target.closest('button');if(b){tab=b.dataset.a;edit=null;form={};paint();$('tab-'+tab).focus()}};
 const step=n=>{const l=kids(),i=l.findIndex(k=>k.id==cur);return l[(i+n+l.length)%l.length].id};
 $('prev').onclick=()=>open_(step(-1),tab);$('next').onclick=()=>open_(step(1),tab);$('kidX').onclick=()=>$('kid').close();
@@ -491,10 +503,11 @@ function ahead(e,a){ // carry on from the last lesson
   return{s:e.s<114?e.s+1:1,f:1}}
 function drawForm(){
   const L=kid(cur).latest||{},e=edit;let o='';
-  if(tab=='nazirah'){
-    const k=form.k||e?.k||L.nazirah?.k||'Quran',p=e&&e.k==k?e:L.nazirah?.k==k?L.nazirah:null;
-    o=`<fieldset><legend>Reading</legend>${radios('k',['Qaidah','Quran'],k,['Qa’idah','Qur’an'])}</fieldset>`;
-    o+=k=='Qaidah'?`<div class="two">${num('l','Lesson',p?.l)}${num('p','Page',p?.p)}</div>`:ayat(e&&p?p:ahead(p),p?.p);
+  if(tab=='qaidah'){const q=qL(),l=e||L.qaidah;let n=l?.l;if(!e&&n&&n<q.length&&mark(kid(cur),'q',n)==2)n++;
+    o=(q.length?`<label><b>Lesson</b><select id="f-l" name="l">${q.map((x,i)=>`<option value="${i+1}" ${i+1==(n||1)?'selected':''}>${h(x)}</option>`).join('')}</select></label>${num('p','Page (optional)',e?.p)}`:`<div class="two">${num('l','Lesson',n)}${num('p','Page',l?.p)}</div>`)+(L.qaidah&&!e?`<p class="hint">Last time: ${h(long(L.qaidah))}, ${nice(L.qaidah.d)}</p>`:'')
+      +(q.length&&!e?'<div class="pick" style="margin-bottom:16px"><label><input type="checkbox" id="f-done" name="done" value="1"><span>Lesson finished: tick it off too</span></label></div>':'')}
+  else if(tab=='nazirah'){
+    const p=e||L.nazirah||null;o=ayat(e?e:ahead(p),p?.p);
   }else if(tab=='hifdh'){
     const k=form.k||e?.k||'Sabaq',l=e&&e.k==k?e:L['hifdh_'+k];
     o=`<fieldset><legend>Type</legend>${radios('k',KIND,k)}</fieldset><p class="hint">${KH[k]}</p>`;
@@ -519,7 +532,8 @@ function read(){
   const e={a:tab,d:edit||form.dated?f.d:iso(),t:edit?.t||Date.now(),k:f.k,tp:null,s:null,f:null,to:null,j:null,p:i('p'),l:null,m:null,n1:null,r:f.r||null,n:(f.n||'').trim()||null,id:edit?.id||nid()};
   if(!e.d)return'Choose a date.';if(e.d>iso())return'The date is in the future.';
   if(tab=='islamic'){const t=tops().find(x=>x.id==f.top);e.k=t?bookOf(t):'Other';e.tp=t?t.id:null;e.n1=t?t.name:f.n1.trim();return e.n1?e:'Write the lesson covered.'}
-  if(e.k=='Qaidah'){e.l=i('l');return e.l||e.p?e:'Add the lesson or page number.'}
+  if(tab=='nazirah')e.k='Quran';
+  if(tab=='qaidah'){e.k='Qaidah';e.l=i('l');return e.l||e.p?e:'Add the lesson or page number.'}
   if(e.k=='Manzil'){e.j=+f.j;e.m=f.m;return e.m?e:'Choose how much of the juz was read.'}
   e.s=+f.s;e.f=i('f');e.to=i('to');const m=S[e.s-1][1];
   if(!e.f||!e.to)return'Add the from and to ayah.';if(e.f<1||e.to<e.f)return'“To ayah” must be the same as or after “From ayah”.';if(e.to>m)return`${S[e.s-1][0]} has ${m} ayahs.`;
@@ -529,7 +543,7 @@ async function save(go){
   const sid=cur,old=edit,nm=kid(sid).name,fin=$('f-done')?.checked;let nl;
   if(!await run(async()=>{const l=histOk?hist:await load(sid);nl=await store(sid,e,old,l)}))return;
   if(cur==sid){hist=nl;histOk=true}
-  let back=null;if(e.tp&&!old){const k=kid(sid),v=mark(k,'t',e.tp);if(fin&&v!=2||!v)back=()=>put(k,'t',e.tp,v);if(fin&&v!=2)put(k,'t',e.tp,2);else if(!v)put(k,'t',e.tp,1)}
+  let back=null;const tg=e.tp?['t',e.tp]:e.a=='qaidah'&&e.l&&e.l<=qL().length?['q',e.l]:null;if(tg&&!old){const k=kid(sid),v=mark(k,...tg);if(fin&&v!=2||!v)back=()=>put(k,...tg,v);if(fin&&v!=2)put(k,...tg,2);else if(!v)put(k,...tg,1)}
   const undo=old?null:()=>run(async()=>{const r=await drop(sid,e,await load(sid));back?.();if(cur==sid){hist=r;drawHist()}toast('Entry removed')});
   if(go)open_(step(1),tab);else{edit=null;form={};
     // use the saved entry at once for the next prefill
@@ -537,7 +551,6 @@ async function save(go){
   toast(`Saved for ${nm}`,undo)}
 $('save').onclick=()=>save(false);$('saveN').onclick=()=>save(true);
 function drawHist(){
-  if(tab=='duas'){$('hist').innerHTML='';return}
   const l=hist.filter(e=>e.a==tab).sort((a,b)=>newer(a,b)?-1:1);
   $('hist').innerHTML=`<h3 style="font-size:17px;margin:20px 0 10px">Past entries</h3>`+(l.length?l.slice(0,60).map(e=>`<div class="hist"><div>${h(long(e))}<small>${nice(e.d)}${e.r?' · '+h(e.r):''}${e.n?' · '+h(e.n):''}</small></div><button data-e="${h(e.id)}">Edit</button><button data-x="${h(e.id)}">Delete</button></div>`).join(''):`<p class="hint" style="margin:0">${histOk||!live?'Nothing recorded yet.':'Loading…'}</p>`)}
 $('hist').onclick=async e=>{const b=e.target.closest('button');if(!b)return;const x=hist.find(y=>y.id==(b.dataset.e||b.dataset.x));if(!x)return;
@@ -548,11 +561,14 @@ $('hist').onclick=async e=>{const b=e.target.closest('button');if(!b)return;cons
 /* duas */
 const DS=['Not started','Learning','Memorised'];let dq=0,dw=Promise.resolve();
 function drawDuas(){const d=kid(cur).duas||{};
-  $('form').innerHTML=`<p class="hint" style="margin-top:0">${nDua(kid(cur))} of ${duaList().length} memorised. Tick a dua when it is memorised. Tap Learning if it is still in progress.</p>`+duaList().map(([i,n])=>{const s=d[i]?.s||0;return tick(`data-d="${h(i)}" id="dua-${h(i)}"`,s,n,DS)}).join('')+`<div class="stu" style="margin-top:16px"><input id="newDua" maxlength="80" aria-label="Add another dua" placeholder="Add another dua"><button type="button" id="addDua">Add</button></div>`}
-$('form').addEventListener('click',e=>{
-  const q=e.target.closest('.tk button');if(q){const b=q.closest('.tk'),i=b.dataset.d,sid=cur,s=ticked(q),ref=live&&db.doc('students/'+sid);if(!ref){toast('Still connecting. Try again in a moment.');return}setTick(b,s);dq++;dw=dw.then(()=>ref.update({duas:{[i]:{s,d:iso()}}})).catch(x=>{console.error(x);toast(why(x))}).finally(()=>{dq--;if(!dq&&$('kid').open&&tab=='duas'&&document.activeElement?.id!='newDua'){const f=document.activeElement?.closest?.('.tk')?.id,c=document.activeElement?.className;drawDuas();if(f)$(f)?.querySelector('.'+c)?.focus({preventScroll:true})}});return}
+  $('duas').innerHTML=`<h3 style="font-size:17px;margin:20px 0 8px">Duas</h3><p class="hint" style="margin-top:0">${nDua(kid(cur))} of ${duaList().length} memorised. Tick a dua when it is memorised. Tap Learning if it is still in progress.</p>`+duaList().map(([i,n])=>{const s=d[i]?.s||0;return tick(`data-d="${h(i)}" id="dua-${h(i)}"`,s,n,DS)}).join('')+`<div class="stu" style="margin-top:16px"><input id="newDua" maxlength="80" aria-label="Add another dua" placeholder="Add another dua"><button type="button" id="addDua">Add</button></div>`}
+function setDua(sid,b,q){const i=b.dataset.d||b.dataset.i,s=ticked(q),ref=live&&db.doc('students/'+sid);if(!ref){toast('Still connecting. Try again in a moment.');return}
+  setTick(b,s);dq++;dw=dw.then(()=>ref.update({duas:{[i]:{s,d:iso()}}})).catch(x=>{console.error(x);toast(why(x));setTick(b,kid(sid)?.duas?.[i]?.s||0)}).finally(()=>{dq--;if(dq)return;if($('ov').open&&ot=='t')nums();
+    if($('kid').open&&tab=='islamic'&&document.activeElement?.id!='newDua'){const f=document.activeElement?.closest?.('#duas .tk')?.id,c=document.activeElement?.className;drawDuas();if(f)$(f)?.querySelector('.'+c)?.focus({preventScroll:true})}})}
+$('duas').addEventListener('click',e=>{
+  const q=e.target.closest('.tk button');if(q){setDua(cur,q.closest('.tk'),q);return}
   if(e.target.id=='addDua')addDua()});
-$('form').addEventListener('keydown',e=>{if(e.key=='Enter'&&e.target.id=='newDua'){e.preventDefault();addDua()}});
+$('duas').addEventListener('keydown',e=>{if(e.key=='Enter'&&e.target.id=='newDua'){e.preventDefault();addDua()}});
 async function addDua(){const n=$('newDua').value.trim();if(n&&await run(()=>db.doc('duas/'+nid()).set({name:n,t:Date.now()}))){$('newDua').value='';toast('Dua added for the whole class')}}
 
 /* whole class */
@@ -585,7 +601,7 @@ let sure=0;$('rs').onclick=()=>{if(all.length&&!sure){sure=1;$('rs').textContent
 $('rf').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;$('rerr').hidden=true;
   try{const j=JSON.parse(await f.text());if(j.app!='maktab-tracker'||!good(j.docs))throw 0;await window.store.replace(j.docs);$('man').close();toast('Backup loaded')}
   catch(x){$('rerr').textContent=x===0||x instanceof SyntaxError?'That is not a Maktab tracker backup. Nothing was changed.':'The backup could not be loaded. Nothing was changed.';$('rerr').hidden=false}};
-const okE=e=>e===null||e&&typeof e=='object'&&/^\d{4}-\d\d-\d\d$/.test(e.d)&&['nazirah','hifdh','islamic'].includes(e.a)&&typeof e.k=='string'&&(e.s==null?e.a=='islamic'||e.k=='Qaidah'||e.k=='Manzil':Number.isInteger(e.s)&&e.s>0&&e.s<115);
+const okE=e=>e===null||e&&typeof e=='object'&&/^\d{4}-\d\d-\d\d$/.test(e.d)&&['qaidah','nazirah','hifdh','islamic'].includes(e.a)&&typeof e.k=='string'&&(e.s==null?e.a=='islamic'||e.k=='Qaidah'||e.k=='Manzil':Number.isInteger(e.s)&&e.s>0&&e.s<115);
 const obj=o=>o&&typeof o=='object'&&!Array.isArray(o);
 const good=d=>obj(d)&&Object.entries(d).every(([p,v])=>obj(v)&&/^(students|logs|duas|topics)\/[\w-]+$/.test(p)&&(p[0]=='t'?typeof v.name=='string'&&Number.isFinite(v.t):p[0]=='s'?(v.ov==null||obj(v.ov))&&typeof v.name=='string'&&obj(v.latest)&&obj(v.duas)&&Object.values(v.latest).every(okE):p[0]=='d'?typeof v.name=='string':typeof v.sid=='string'&&obj(v.e)&&Object.values(v.e).every(okE)));
 
@@ -599,32 +615,32 @@ async function book(X,logs,logo){
     rows.forEach((r,i)=>r.forEach((v,j)=>{const c=w.getCell(top+1+i,j+1);c.value=v??null;c.font={name:'Calibri',size:11,bold:!!x&&!j,color:{argb:K}};c.alignment={vertical:'middle',horizontal:'left',wrapText:true};c.border={bottom:line};if(v instanceof Date)c.numFmt='dd/mm/yyyy'}));
     w.autoFilter={from:{row:top,column:1},to:{row:top+Math.max(rows.length,1),column:cols.length}};return w};
   const lat=(k,a)=>{const es=ents(k,a),e=a=='hifdh'&&k.latest.hifdh_Sabaq||pick(es);return e?[long(e),e.r,date(e.d)]:[null,null,null]};
-  const p=sheet('Progress',[['Student',26],['Nazirah',34],['Nazirah result',12],['Nazirah date',13],['Hifdh',34],['Hifdh result',12],['Hifdh date',13],['Islamic Studies',34],['Islamic Studies result',14],['Islamic Studies date',14],['Duas memorised',13],['Duas being learnt',13]],
-    ks.map(k=>[k.name,...lat(k,'nazirah'),...lat(k,'hifdh'),...lat(k,'islamic'),nDua(k),duaList().filter(([i])=>k.duas?.[i]?.s==1).length]),3,1);
+  const p=sheet('Progress',[['Student',26],['Qa’idah',24],['Qa’idah result',12],['Qa’idah date',13],['Nazirah',34],['Nazirah result',12],['Nazirah date',13],['Hifdh',34],['Hifdh result',12],['Hifdh date',13],['Islamic Studies',34],['Islamic Studies result',14],['Islamic Studies date',14],['Duas memorised',13],['Duas being learnt',13]],
+    ks.map(k=>[k.name,...lat(k,'qaidah'),...lat(k,'nazirah'),...lat(k,'hifdh'),...lat(k,'islamic'),nDua(k),duaList().filter(([i])=>k.duas?.[i]?.s==1).length]),3,1);
   p.getRow(1).height=62;p.getCell('C1').value='Maktab progress';p.getCell('C1').font={name:'Calibri',size:20,bold:true,color:{argb:K}};p.getCell('C1').alignment={vertical:'middle'};
   p.getCell('A2').value='Updated '+nice(iso());p.getCell('A2').font={name:'Calibri',size:11,color:{argb:'FF62605E'}};
   if(logo)p.addImage(wb.addImage({buffer:logo,extension:'png'}),{tl:{col:.1,row:.1},ext:{width:180,height:69}});
   const ts=tops(),pc=(w,cs)=>cs.forEach(c=>{w.getColumn(c).eachCell((x,n)=>{if(n>1)x.numFmt='0%'})});
-  const oa=sheet('Overall progress',[['Student',26],['Overall grade',15],['Nazirah: surahs completed',12],['Nazirah: surahs started',12],['Nazirah: share of Qur’an',12],['Hifdh: surahs memorised',12],['Hifdh: surahs started',12],['Hifdh: share of Qur’an',12],['Islamic Studies topics completed',16],['Topics being learnt',12],['Topics in total',10],['Duas memorised',12],['Overall comment',50],['Last updated',13]],
-    ks.map(k=>[k.name,grade(k)||null,full(k,'n'),part(k,'n'),share(k,'n'),full(k,'h'),part(k,'h'),share(k,'h'),tDone(k),tDone(k,1),ts.length,nDua(k),note(k)||null,/^\d{4}-\d\d-\d\d$/.test(k.ov?.d)?date(k.ov.d):null]),1,1);oa.getRow(1).height=50;pc(oa,[5,8]);
+  const oa=sheet('Overall progress',[['Student',26],['Overall grade',15],['Qa’idah lessons completed',12],['Qa’idah lessons in total',12],['Nazirah: surahs completed',12],['Nazirah: surahs started',12],['Nazirah: share of Qur’an',12],['Hifdh: surahs memorised',12],['Hifdh: surahs started',12],['Hifdh: share of Qur’an',12],['Islamic Studies topics completed',16],['Topics being learnt',12],['Topics in total',10],['Duas memorised',12],['Overall comment',50],['Last updated',13]],
+    ks.map(k=>[k.name,grade(k)||null,qDone(k),qL().length||null,full(k,'n'),part(k,'n'),share(k,'n'),full(k,'h'),part(k,'h'),share(k,'h'),tDone(k),tDone(k,1),ts.length,nDua(k),note(k)||null,/^\d{4}-\d\d-\d\d$/.test(k.ov?.d)?date(k.ov.d):null]),1,1);oa.getRow(1).height=50;pc(oa,[7,10]);
   const grid=(name,cols,val,words,hh)=>{const w=sheet(name,[['Student',26],...cols.map(c=>[c,14])],ks.map(k=>[k.name,...cols.map((_,i)=>words[val(k,i)])]),1,1);w.getRow(1).height=hh;w.pageSetup.fitToWidth=Math.max(1,Math.ceil(cols.length/14));w.pageSetup.printTitlesColumn='A:A';
     ks.forEach((k,y)=>cols.forEach((_,i)=>{const s=val(k,i),x=w.getCell(y+2,i+2);x.font={name:'Calibri',size:11,bold:s==2,color:{argb:s==2?W:s?R:'FF8A8684'}};if(s)x.fill={type:'pattern',pattern:'solid',fgColor:{argb:s==2?R:'FFF8E9EC'}}}))};
   const sn=S.map(([n],i)=>(i+1)+'. '+n);
+  if(qL().length)grid('Qaidah by lesson',qL(),(k,i)=>mark(k,'q',i+1),OV.q,36);
   grid('Nazirah by surah',sn,(k,i)=>mark(k,'n',i+1),OV.n,36);grid('Hifdh by surah',sn,(k,i)=>mark(k,'h',i+1),OV.h,36);
-  if(ts.length)grid('Islamic Studies by topic',ts.map(t=>bookOf(t)+': '+t.name),(k,i)=>mark(k,'t',ts[i].id),OV.t,64);
+  {const c=[...ts.map(t=>[bookOf(t)+': '+t.name,k=>mark(k,'t',t.id)]),...duaList().map(([i,n])=>['Dua: '+n,k=>{const v=k.duas?.[i]?.s;return v==1||v==2?v:0}])];grid('Islamic Studies and Duas',c.map(x=>x[0]),(k,i)=>c[i][1](k),OV.t,64)}
   const nm=i=>kid(i)?.name||'',by=a=>logs.filter(e=>e.a==a&&kid(e.sid)).sort((x,y)=>newer(x,y)?-1:1);
   const dd=k=>duaList().map(([i,n])=>({n,...(k.duas?.[i]||{})})).filter(x=>x.s==2&&x.d);
   const known=logs.filter(e=>kid(e.sid)),months=[...new Set([iso(),...known.map(e=>e.d),...ks.flatMap(k=>dd(k).map(x=>x.d))].map(d=>d.slice(0,7)))].sort().reverse();
   for(const m of months){const[y,n]=m.split('-'),t=new Date(y,n-1,1).toLocaleDateString('en-GB',{month:'long',year:'numeric'});
-    sheet(t,[['Student',26],['Days recorded',11],['Nazirah: start of month',32],['Nazirah: latest in month',32],['Nazirah lessons',11],['Sabaq: start of month',32],['Sabaq: latest in month',32],['Sabaq lessons',11],['Hifdh revision',11],['Islamic Studies covered',44],['Duas memorised',36]],
-      all.filter(k=>!k.off||known.some(e=>e.sid==k.id&&e.d.startsWith(m))).map(k=>{const es=known.filter(e=>e.sid==k.id&&e.d.startsWith(m)).sort((a,b)=>newer(a,b)?1:-1),z=es.filter(e=>e.a=='nazirah'),q=es.filter(e=>e.a=='hifdh'&&e.k=='Sabaq'),v=x=>x?long(x).replace(/^Sabaq: /,''):null;
-        return[k.name,new Set(es.map(e=>e.d)).size,v(z[0]),v(z.at(-1)),z.length,v(q[0]),v(q.at(-1)),q.length,es.filter(e=>e.a=='hifdh'&&e.k!='Sabaq').length,[...new Set(es.filter(e=>e.a=='islamic').map(long))].join('; ')||null,dd(k).filter(x=>x.d.startsWith(m)).map(x=>x.n).join(', ')||null]}),1,1)}
+    sheet(t,[['Student',26],['Days recorded',11],['Qa’idah: start of month',24],['Qa’idah: latest in month',24],['Qa’idah lessons',11],['Nazirah: start of month',32],['Nazirah: latest in month',32],['Nazirah lessons',11],['Sabaq: start of month',32],['Sabaq: latest in month',32],['Sabaq lessons',11],['Hifdh revision',11],['Islamic Studies covered',44],['Duas memorised',36]],
+      all.filter(k=>!k.off||known.some(e=>e.sid==k.id&&e.d.startsWith(m))).map(k=>{const es=known.filter(e=>e.sid==k.id&&e.d.startsWith(m)).sort((a,b)=>newer(a,b)?1:-1),qa=es.filter(e=>e.a=='qaidah'),z=es.filter(e=>e.a=='nazirah'),q=es.filter(e=>e.a=='hifdh'&&e.k=='Sabaq'),v=x=>x?long(x).replace(/^Sabaq: /,''):null;
+        return[k.name,new Set(es.map(e=>e.d)).size,v(qa[0]),v(qa.at(-1)),qa.length,v(z[0]),v(z.at(-1)),z.length,v(q[0]),v(q.at(-1)),q.length,es.filter(e=>e.a=='hifdh'&&e.k!='Sabaq').length,[...new Set(es.filter(e=>e.a=='islamic').map(long))].join('; ')||null,dd(k).filter(x=>x.d.startsWith(m)).map(x=>x.n).join(', ')||null]}),1,1)}
   const su=e=>e.s?S[e.s-1][0]:null;
-  sheet('Nazirah',[['Date',13],['Student',26],['Reading',12],['Surah',20],['From ayah',11],['To ayah',11],['Juz',8],['Lesson',10],['Page',9],['Result',12],['Note',36]],by('nazirah').map(e=>[date(e.d),nm(e.sid),e.k=='Qaidah'?'Qa’idah':'Qur’an',su(e),e.f,e.to,e.j,e.l,e.p,e.r,e.n]));
+  sheet('Qaidah',[['Date',13],['Student',26],['Lesson number',11],['Lesson',30],['Page',9],['Result',12],['Note',36]],by('qaidah').map(e=>[date(e.d),nm(e.sid),e.l,e.l?words(e)[0]:null,e.p,e.r,e.n]));
+  sheet('Nazirah',[['Date',13],['Student',26],['Surah',20],['From ayah',11],['To ayah',11],['Juz',8],['Page',9],['Result',12],['Note',36]],by('nazirah').map(e=>[date(e.d),nm(e.sid),su(e),e.f,e.to,e.j,e.p,e.r,e.n]));
   sheet('Hifdh',[['Date',13],['Student',26],['Type',12],['Surah',20],['From ayah',11],['To ayah',11],['Juz',8],['Amount',16],['Page',9],['Result',12],['Note',36]],by('hifdh').map(e=>[date(e.d),nm(e.sid),e.k,su(e),e.f,e.to,e.j,e.m,e.p,e.r,e.n]));
-  sheet('Islamic Studies',[['Date',13],['Student',26],['Book',14],['Lesson covered',46],['Result',12],['Note',36]],by('islamic').map(e=>[date(e.d),nm(e.sid),e.k,e.n1,e.r,e.n]));
-  const d=sheet('Duas',[['Student',26],...duaList().map(([,n])=>[n,14])],ks.map(k=>[k.name,...duaList().map(([i])=>DS[k.duas?.[i]?.s||0])]),1,1);d.getRow(1).height=48;
-  ks.forEach((k,r)=>duaList().forEach(([i],c)=>{const s=k.duas?.[i]?.s||0,x=d.getCell(r+2,c+2);x.font={name:'Calibri',size:11,bold:s==2,color:{argb:s==2?W:s?R:'FF8A8684'}};if(s)x.fill={type:'pattern',pattern:'solid',fgColor:{argb:s==2?R:'FFF8E9EC'}}}));
+  sheet('Islamic Studies lessons',[['Date',13],['Student',26],['Book',14],['Lesson covered',46],['Result',12],['Note',36]],by('islamic').map(e=>[date(e.d),nm(e.sid),e.k,e.n1,e.r,e.n]));
   return wb.xlsx.writeBuffer()}
 $('xl').onclick=async()=>{if(!live)return toast('Still connecting. Try again in a moment.');const b=$('xl');if(b.disabled)return;b.disabled=true;b.textContent='Making…';
   try{await flush();const[X,q,logo]=await Promise.all([lib(),db.collection('logs').limit(1000).get(),Uint8Array.from(atob(document.querySelector('header img').src.split(',')[1]),c=>c.charCodeAt(0)).buffer]);
@@ -640,10 +656,10 @@ const slow=0;
   if(!db){clearTimeout(slow);msg('This browser is not letting the tracker save. Open it in Safari or Chrome, and not in a private window.');return}
   const dead=e=>{console.error(e);clearTimeout(slow);live=false;msg('The connection was lost. Close and reopen the tracker.')};
   db.collection('students').limit(1000).onSnapshot(s=>{all=s.docs.map(d=>({...d.data(),id:d.id})).sort(ord);if(!s.metadata.fromCache){live=true;clearTimeout(slow)}draw();
-    if(!dq&&$('kid').open&&tab=='duas'&&kid(cur)&&document.activeElement?.id!='newDua'){const f=document.activeElement?.id;drawDuas();if(f)$(f)?.focus({preventScroll:true})}
+    if(!dq&&$('kid').open&&tab=='islamic'&&kid(cur)&&!$('duas').contains(document.activeElement))drawDuas();
     if($('man').open&&document.activeElement?.tagName!='INPUT')drawM();else if($('man').open&&document.activeElement.id=='addN')drawM();},dead);
-  db.collection('topics').limit(1000).onSnapshot(s=>{topics=s.docs.map(d=>({...d.data(),id:d.id})).filter(t=>typeof t.name=='string').sort(byBook);draw();if($('ov').open&&ot=='t'&&!['tN','INPUT'].includes(document.activeElement?.id||document.activeElement?.tagName))drawOv(true)},dead);
-  db.collection('duas').limit(500).onSnapshot(s=>{extra=s.docs.map(d=>({...d.data(),id:d.id})).sort((a,b)=>a.t-b.t).map(d=>[d.id,d.name]);draw();if($('kid').open&&tab=='duas')drawDuas()},dead);
+  db.collection('topics').limit(1000).onSnapshot(s=>{topics=s.docs.map(d=>({...d.data(),id:d.id})).filter(t=>typeof t.name=='string').sort(byBook);draw();if($('ov').open&&(ot=='t'||ot=='q'&&!qed)&&!['tN','INPUT'].includes(document.activeElement?.id||document.activeElement?.tagName))drawOv(true)},dead);
+  db.collection('duas').limit(500).onSnapshot(s=>{extra=s.docs.map(d=>({...d.data(),id:d.id})).sort((a,b)=>a.t-b.t).map(d=>[d.id,d.name]);draw();if($('kid').open&&tab=='islamic')drawDuas()},dead);
 })();
 }
 </script>
