@@ -730,10 +730,19 @@ async function book(X,logo){
       [f(`SUM(${g})`),f(out),f(`SUM(${g})/${out}`)].forEach((v,j)=>{const c=w.getCell(r,n+2+j);c.value=v;font(c,{bold:true});fill(c,PK);c.border=box;c.alignment={vertical:'middle',horizontal:'center'};if(j==2)c.numFmt='0.0%'});text(w.getCell(r,n+5),null,0,1);text(w.getCell(r,n+6),null,0)})}
   return wb.xlsx.writeBuffer()}
 $('xl').onclick=async()=>{if(!live)return toast('Still connecting. Try again in a moment.');const b=$('xl');if(b.disabled)return;b.disabled=true;b.textContent='Making…';
-  try{await flush();const[X,logo]=await Promise.all([lib(),Uint8Array.from(atob(document.querySelector('header img').src.split(',')[1]),c=>c.charCodeAt(0)).buffer]);
+  try{if(await fresh_()){toast('Updating the tracker. Tap Excel again in a moment.');return}await flush();const[X,logo]=await Promise.all([lib(),Uint8Array.from(atob(document.querySelector('header img').src.split(',')[1]),c=>c.charCodeAt(0)).buffer]);
     if(wait.size)throw Error('unsaved');const n=new Date();window.store.save('Maktab progress '+n.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})+' '+String(n.getHours()).padStart(2,'0')+'.'+String(n.getMinutes()).padStart(2,'0')+'.xlsx',new Blob([await book(X,logo)],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));toast('Excel saved. Open the newest file.')}
   catch(e){console.error(e);if(e?.code!='declined')toast(e?.message=='unsaved'?'Some progress has not saved yet. Check your connection and try again.':e?.code=='host_unavailable'?'This app cannot save files. Open the tracker in your browser.':'The Excel could not be made. Wait a moment and try again.')}
   finally{b.disabled=false;b.textContent='Excel'}};
+
+/* keep up to date: compares this page with version.txt and fetches the newest page when they differ */
+const VER='2026-12-16.3';
+async function fresh_(){let v;try{const c=new AbortController(),t=setTimeout(()=>c.abort(),4000),a=await fetch('version.txt?'+Date.now(),{cache:'no-store',signal:c.signal});clearTimeout(t);if(!a.ok)return false;v=(await a.text()).trim()}catch{return false}
+  if(!/^[\d.-]{5,20}$/.test(v)||v==VER)return false;let seen;try{seen=sessionStorage.getItem('maktab-ver');sessionStorage.setItem('maktab-ver',v)}catch{return false}
+  if(seen==v)return false;await flush();if(wait.size)return false;try{await fetch(location.pathname,{cache:'reload'})}catch{return false}location.reload();return true}
+const quiet=()=>!document.querySelector('dialog[open]')&&!busy&&!wait.size&&!/access_token|error=/.test(location.hash)&&$('login').hidden!==false;
+if(/^https?:/.test(location.protocol)){setTimeout(()=>quiet()&&fresh_(),1500);document.addEventListener('visibilitychange',()=>{if(!document.hidden&&quiet())fresh_()})}
+$('accM').insertAdjacentHTML('afterend','<p class="hint" style="margin:8px 0 0">Version '+VER+'</p>');
 
 /* start */
 draw();
