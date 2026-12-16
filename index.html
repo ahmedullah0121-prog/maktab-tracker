@@ -313,7 +313,7 @@ const J=[[1,1],[2,142],[2,253],[3,93],[4,24],[4,148],[5,82],[6,111],[7,88],[8,41
 const juz=(s,a)=>J.filter(([x,y])=>x<s||x==s&&y<=a).length;
 const A=[['nazirah','Nazirah'],['hifdh','Hifdh'],['islamic','Islamic Studies'],['duas','Duas']];
 const KIND=['Sabaq','Sabqi','Manzil'],KH={Sabaq:'New lesson',Sabqi:'Recent revision',Manzil:'Older revision'};
-const SUB=['Aqidah','Fiqh','Seerah','Hadith','Akhlaq','Tarikh'],RATE=['Excellent','Good','Fair','Repeat'],AMT=['Quarter','Half','Three quarters','Whole juz'];
+const RATE=['Excellent','Good','Fair','Repeat'],AMT=['Quarter','Half','Three quarters','Whole juz'];
 const DUAS=[['eat1','Before eating'],['eat2','After eating'],['sleep','Before sleeping'],['wake','Upon waking'],['wc1','Entering the toilet'],['wc2','Leaving the toilet'],['wudu1','Before wudu'],['wudu2','After wudu'],['masjid1','Entering the masjid'],['masjid2','Leaving the masjid'],['home1','Entering the home'],['home2','Leaving the home'],['dress','Getting dressed'],['mirror','Looking in the mirror'],['sneeze','When sneezing and replying'],['travel','Travelling'],['adhan','After the adhan'],['parents','For parents'],['ilm','For increase in knowledge'],['qunut','Dua Qunut']];
 const iso=(d=new Date())=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const nice=d=>{const[y,m,x]=d.split('-');return new Date(y,m-1,x).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})};
@@ -372,6 +372,9 @@ const mark=(k,g,i)=>{const v=raw(k,g,i);return v==1||v==2?v:0};
 const grade=k=>GRADE.includes(raw(k,'g'))?raw(k,'g'):'';
 const note=k=>String(raw(k,'c')||'');
 const tops=()=>topics.filter(t=>!t.off);
+const bookOf=t=>typeof t.b=='string'&&t.b?t.b:'Other topics',books=()=>[...new Set(tops().map(bookOf))];
+const byBook=(a,b)=>(bookOf(a)=='Other topics')-(bookOf(b)=='Other topics')||bookOf(a).localeCompare(bookOf(b),'en',{numeric:true})||a.t-b.t;
+const topSel=(i,v,other)=>`<select id="${i}" name="top">${books().map(b=>`<optgroup label="${h(b)}">${tops().filter(t=>bookOf(t)==b).map(t=>`<option value="${h(t.id)}" ${t.id==v?'selected':''}>${h(t.name)}</option>`).join('')}</optgroup>`).join('')}${other?`<option value="" ${v===''?'selected':''}>Something else (type it)</option>`:''}</select>`;
 const full=(k,g)=>S.filter((_,i)=>mark(k,g,i+1)==2).length,part=(k,g)=>S.filter((_,i)=>mark(k,g,i+1)==1).length;
 const share=(k,g)=>S.reduce((m,x,i)=>m+(mark(k,g,i+1)==2?x[1]:0),0)/AY;
 const tDone=(k,v=2)=>tops().filter(t=>mark(k,'t',t.id)==v).length;
@@ -414,10 +417,10 @@ function drawOv(keep){const k=kid(oid);if(!k)return;const top=$('ovB').scrollTop
   if(ot=='n'||ot=='h'){const c=cover(ot);
     o=bar+`<label><b>Show</b><select id="ovJ"><option value="">All 114 surahs</option>${J.map((_,i)=>`<option value="${i+1}" ${jz==i+1?'selected':''}>Juz ${i+1}</option>`).join('')}</select></label><div class="pick" style="margin-bottom:8px"><button type="button" id="ovF">Fill in from daily lessons</button><button type="button" id="ovA">Mark all shown as ${OV[ot][2].toLowerCase()}</button></div><p class="hint" style="margin:0 0 14px">Tick a surah when it is ${OV[ot][2].toLowerCase()}. Tap ${OV[ot][1]} if it is still in progress.</p>`
       +list().map(n=>{const x=c[n]?.size;return row(ot,n,n+'. '+S[n-1][0],x?`${x} of ${S[n-1][1]} ayahs recorded`:'')}).join('')}
-  else if(ot=='t'){const ts=tops(),bk=t=>(/^(Book \d+):/.exec(t.name)||[])[1]||'Other',bs=[...new Set(ts.map(bk))].sort();if(!bs.includes(tb))tb='';const see=tb?ts.filter(t=>bk(t)==tb):ts;
-    o=(ts.length?bar+'<p class="hint" style="margin:0 0 4px">Tick a topic when it is completed. Topics are shared by the whole class, and each student has their own ticks.</p>'+(bs.length>1?`<label style="margin:12px 0 0"><b>Show</b><select id="ovK"><option value="">All topics</option>${bs.map(x=>`<option ${x==tb?'selected':''}>${h(x)}</option>`).join('')}</select></label>`:''):'<p class="sum">No topics yet</p><p class="hint" style="margin:0 0 14px">Add the topics you teach. They appear for every student in this class.</p>')
-      +SUB.map(u=>{const l=see.filter(t=>t.k==u);return l.length?`<h3>${u}</h3>`+l.map(t=>tedit?`<div class="stu"><input data-tn="${h(t.id)}" value="${h(t.name)}" aria-label="Topic name" maxlength="80"><button type="button" data-tx="${h(t.id)}">Remove</button></div>`:row('t',t.id,t.name)).join(''):''}).join('')
-      +`<h3>Add a topic</h3><form id="ovTF"><label><b>Subject</b><select id="tK">${SUB.map(u=>`<option>${u}</option>`).join('')}</select></label><label><b>Topic</b><input id="tN" maxlength="80" placeholder="For example, wudu"></label><div class="pick"><button class="pri">Add topic</button>${ts.length?`<button type="button" id="tE">${tedit?'Finish editing':'Edit topics'}</button>`:''}</div></form>`}
+  else if(ot=='t'){const ts=tops(),bk=bookOf,bs=books();if(!bs.includes(tb))tb='';const see=tb?ts.filter(t=>bk(t)==tb):ts;
+    o=(ts.length?bar+'<p class="hint" style="margin:0 0 4px">Tick a topic when it is completed. Topics are shared by the whole class, and each student has their own ticks.</p>'+(bs.length>1?`<label style="margin:12px 0 0"><b>Show</b><select id="ovK"><option value="">All books</option>${bs.map(x=>`<option ${x==tb?'selected':''}>${h(x)}</option>`).join('')}</select></label>`:''):'<p class="sum">No topics yet</p><p class="hint" style="margin:0 0 14px">Add the topics you teach. They appear for every student in this class.</p>')
+      +bs.map(u=>{const l=see.filter(t=>bk(t)==u);return l.length?`<h3>${h(u)}</h3>`+l.map((t,i)=>tedit?`<div class="stu"><input data-tn="${h(t.id)}" value="${h(t.name)}" aria-label="Topic name" maxlength="80"><button type="button" data-tm="${h(t.id)}" data-by="-1" aria-label="Move up" ${i?'':'disabled'}>↑</button><button type="button" data-tm="${h(t.id)}" data-by="1" aria-label="Move down" ${i<l.length-1?'':'disabled'}>↓</button><button type="button" data-tx="${h(t.id)}">Remove</button></div>`:row('t',t.id,t.name)).join(''):''}).join('')
+      +`<h3>Add a topic</h3><form id="ovTF"><label><b>Book</b><input id="tK" maxlength="40" value="${h(tb||bs.at(-1)||'')}" placeholder="For example, Book 5"></label><label><b>Topic</b><input id="tN" maxlength="80" placeholder="For example, wudu"></label><div class="pick"><button class="pri">Add topic</button>${ts.length?`<button type="button" id="tE">${tedit?'Finish editing':'Edit topics'}</button>`:''}</div></form>`}
   else o=`<fieldset><legend>Overall grade</legend>${radios('og',GRADE,grade(k))}</fieldset><label><b>Overall comment</b><textarea id="ovC" maxlength="1000" placeholder="How is this student doing overall?">${h(note(k))}</textarea></label><h3>So far</h3><p>Nazirah: ${h(head('n'))}</p><p>Hifdh: ${h(head('h'))}</p><p>Islamic Studies: ${h(thead())}</p><p>Duas: ${nDua(k)} of ${duaList().length} memorised.</p>`;
   $('ovB').innerHTML=o;nums();$('ovB').scrollTop=keep?top:0}
 $('ovT').onclick=e=>{const b=e.target.closest('button');if(b){ot=b.dataset.t;tedit=false;drawOv();$('ot-'+ot).focus()}};
@@ -431,10 +434,13 @@ $('ovB').onclick=async e=>{const b=e.target.closest('button');if(!b)return;const
   if(b.id=='ovA'){const x=list().filter(n=>mark(k,ot,n)!=2).map(n=>[n,2]);x.length?many(x,`${x.length} surah${x.length==1?'':'s'} marked`):toast('These are already marked');return}
   if(b.id=='ovF'){if(!ohist)return toast('Still loading the lessons. Try again in a moment.');const c=cover(ot),x=Object.entries(c).map(([n,a])=>[+n,a.size>=S[n-1][1]?2:1]).filter(([n,v])=>v>mark(k,ot,n));x.length?many(x,`${x.length} surah${x.length==1?'':'s'} filled in`):toast('Nothing new in the daily lessons');return}
   if(b.id=='tE'){tedit=!tedit;drawOv(true);return}
+  if(b.dataset.tm){const t=topics.find(x=>x.id==b.dataset.tm),l=tops().filter(x=>bookOf(x)==bookOf(t)),i=l.indexOf(t),o=l[i+ +b.dataset.by],by=b.dataset.by;if(!o)return;
+    const ids=l.map(x=>x.id);[ids[i],ids[i+ +by]]=[ids[i+ +by],ids[i]];const ts=l.map(x=>x.t);for(let j=1;j<ts.length;j++)if(ts[j]<=ts[j-1])ts[j]=ts[j-1]+1;
+    if(await run(async()=>{for(let j=0;j<ids.length;j++){const x=topics.find(y=>y.id==ids[j]);if(x.t!=ts[j]){await db.doc('topics/'+x.id).update({t:ts[j]});x.t=ts[j]}}topics.sort(byBook)})){drawOv(true);const n=[...$('ovB').querySelectorAll('[data-tm]')].find(y=>y.dataset.tm==t.id&&y.dataset.by==by);(n?.disabled?null:n)?.focus()}return}
   if(b.dataset.tx){if(await run(()=>db.doc('topics/'+b.dataset.tx).update({off:true})))toast('Topic removed',()=>run(()=>db.doc('topics/'+b.dataset.tx).update({off:false})))}};
-$('ovB').onsubmit=async e=>{e.preventDefault();const n=$('tN').value.trim(),u=$('tK').value;if(!n)return;
-  const x=topics.find(t=>t.k==u&&t.name.toLowerCase()==n.toLowerCase());if(x&&!x.off)return toast('That topic is already there');
-  if(await run(()=>x?db.doc('topics/'+x.id).update({off:false}):db.doc('topics/'+nid()).set({name:n,k:u,t:Date.now(),off:false}))){drawOv(true);$('tK').value=u;$('tN').focus();toast('Topic added for the whole class')}};
+$('ovB').onsubmit=async e=>{e.preventDefault();const n=$('tN').value.trim(),u=$('tK').value.trim();if(!n)return;
+  const x=topics.find(t=>(t.b||'').toLowerCase()==u.toLowerCase()&&t.name.toLowerCase()==n.toLowerCase());if(x&&!x.off)return toast('That topic is already there');
+  if(await run(()=>x?db.doc('topics/'+x.id).update({off:false}):db.doc('topics/'+nid()).set({name:n,b:topics.find(t=>(t.b||'').toLowerCase()==u.toLowerCase())?.b||u,t:Math.max(0,...topics.map(t=>+t.t||0))+1,off:false}))){drawOv(true);$('tK').value=u;$('tN').focus();toast('Topic added for the whole class')}};
 $('ovB').onchange=e=>{const t=e.target;if(t.id=='ovK'){tb=t.value;drawOv();$('ovK').focus()}else if(t.id=='ovJ'){jz=t.value;drawOv();$('ovJ').focus()}else if(t.name=='og')put(kid(oid),'g','',t.value);
   else if(t.dataset.tn){const x=topics.find(y=>y.id==t.dataset.tn),v=t.value.trim();if(!v){t.value=x.name;return}run(()=>db.doc('topics/'+x.id).update({name:v})).then(ok=>ok&&toast('Topic renamed'))}};
 $('ovB').oninput=e=>{if(e.target.id=='ovC')put(kid(oid),'c','',e.target.value.trim())};
@@ -494,8 +500,8 @@ function drawForm(){
     o=`<fieldset><legend>Type</legend>${radios('k',KIND,k)}</fieldset><p class="hint">${KH[k]}</p>`;
     o+=k=='Manzil'?`<label><b>Juz</b><select id="f-j" name="j">${J.map((_,i)=>`<option ${i+1==(l?.j||30)?'selected':''}>${i+1}</option>`).join('')}</select></label><fieldset><legend>Amount</legend>${radios('m',AMT,e?.m)}</fieldset>`:ayat(e&&l?l:ahead(l,'hifdh'),e?.p);
   }else{
-    const k=form.k||e?.k||pick(ents(kid(cur),'islamic'))?.k||SUB[0];
-    o=`<fieldset><legend>Subject</legend>${radios('k',SUB,k)}</fieldset><label><b>Lesson covered</b><input id="f-n1" name="n1" maxlength="200" value="${h(e?.n1)}" placeholder="${h(L['islamic_'+k]?.n1?'Last time: '+L['islamic_'+k].n1:'For example, conditions of wudu')}"></label>`}
+    const l=pick(ents(kid(cur),'islamic')),has=tops().length,v=e?(tops().some(t=>t.id==e.tp)?e.tp:''):tops().some(t=>t.id==l?.tp)?l.tp:has?tops()[0].id:'';
+    o=(has?`<label><b>Topic</b>${topSel('f-top',v,true)}</label>`:'')+`<label id="f-oth" ${has&&v?'hidden':''}><b>Lesson covered</b><input id="f-n1" name="n1" maxlength="200" value="${h(e&&!v?e.n1:'')}" placeholder="For example, conditions of wudu"></label>`+(l&&!e?`<p class="hint">Last time: ${h(long(l))}, ${nice(l.d)}</p>`:'')+(has&&!e?`<div class="pick" id="f-fin" style="margin-bottom:16px" ${v?'':'hidden'}><label><input type="checkbox" id="f-done" name="done" value="1"><span>Topic finished: tick it off too</span></label></div>`:'')}
   o+=`<fieldset><legend>How did it go?</legend>${radios('r',RATE,e?.r)}</fieldset><label><b>Note (optional)</b><input id="f-n" name="n" maxlength="300" value="${h(e?.n)}"></label><label><b>Date</b><input id="f-d" name="d" type="date" value="${e?e.d:iso()}"></label><p class="err" id="err" role="alert" hidden></p>`;
   if(e)o+='<button type="button" id="noEdit">Cancel editing</button>';
   $('form').innerHTML=o;info()}
@@ -505,13 +511,14 @@ $('form').onsubmit=e=>{e.preventDefault();save(false)};
 $('form').oninput=e=>{if(e.target.name=='d')form.dated=true;if($('err'))$('err').hidden=true;info()};
 $('form').onchange=e=>{if(e.target.name=='k'){form.k=e.target.value;const f=new FormData($('form')),v={r:f.get('r'),n:f.get('n'),n1:f.get('n1'),d:f.get('d')};drawForm();
     $('f-n').value=v.n;$('f-d').value=v.d;if($('f-n1'))$('f-n1').value=v.n1||'';if(v.r)document.querySelector(`#form [name=r][value=${v.r}]`).checked=true;document.querySelector('#form [name=k]:checked').focus()}
+  else if(e.target.name=='top'){$('f-oth').hidden=!!e.target.value;if($('f-fin'))$('f-fin').hidden=!e.target.value;if(!e.target.value)$('f-n1').focus()}
   else if(e.target.name=='s'){$('f-f').value=1;$('f-to').value='';info()}};
 $('form').onclick=e=>{if(e.target.id=='noEdit'){edit=null;form={};paint()}};
 function read(){
   const f=Object.fromEntries(new FormData($('form'))),i=n=>f[n]?Math.floor(+f[n]):null;
-  const e={a:tab,d:edit||form.dated?f.d:iso(),t:edit?.t||Date.now(),k:f.k,s:null,f:null,to:null,j:null,p:i('p'),l:null,m:null,n1:null,r:f.r||null,n:(f.n||'').trim()||null,id:edit?.id||nid()};
+  const e={a:tab,d:edit||form.dated?f.d:iso(),t:edit?.t||Date.now(),k:f.k,tp:null,s:null,f:null,to:null,j:null,p:i('p'),l:null,m:null,n1:null,r:f.r||null,n:(f.n||'').trim()||null,id:edit?.id||nid()};
   if(!e.d)return'Choose a date.';if(e.d>iso())return'The date is in the future.';
-  if(tab=='islamic'){e.n1=f.n1.trim();return e.n1?e:'Write the lesson covered.'}
+  if(tab=='islamic'){const t=tops().find(x=>x.id==f.top);e.k=t?bookOf(t):'Other';e.tp=t?t.id:null;e.n1=t?t.name:f.n1.trim();return e.n1?e:'Write the lesson covered.'}
   if(e.k=='Qaidah'){e.l=i('l');return e.l||e.p?e:'Add the lesson or page number.'}
   if(e.k=='Manzil'){e.j=+f.j;e.m=f.m;return e.m?e:'Choose how much of the juz was read.'}
   e.s=+f.s;e.f=i('f');e.to=i('to');const m=S[e.s-1][1];
@@ -519,10 +526,11 @@ function read(){
   e.j=juz(e.s,e.to);return e}
 async function save(go){
   const e=read(),er=$('err');if(typeof e=='string'){er.textContent=e;er.hidden=false;er.scrollIntoView({block:'center'});return}er.hidden=true;
-  const sid=cur,old=edit,nm=kid(sid).name;let nl;
+  const sid=cur,old=edit,nm=kid(sid).name,fin=$('f-done')?.checked;let nl;
   if(!await run(async()=>{const l=histOk?hist:await load(sid);nl=await store(sid,e,old,l)}))return;
   if(cur==sid){hist=nl;histOk=true}
-  const undo=old?null:()=>run(async()=>{const r=await drop(sid,e,await load(sid));if(cur==sid){hist=r;drawHist()}toast('Entry removed')});
+  let back=null;if(e.tp&&!old){const k=kid(sid),v=mark(k,'t',e.tp);if(fin&&v!=2||!v)back=()=>put(k,'t',e.tp,v);if(fin&&v!=2)put(k,'t',e.tp,2);else if(!v)put(k,'t',e.tp,1)}
+  const undo=old?null:()=>run(async()=>{const r=await drop(sid,e,await load(sid));back?.();if(cur==sid){hist=r;drawHist()}toast('Entry removed')});
   if(go)open_(step(1),tab);else{edit=null;form={};
     // use the saved entry at once for the next prefill
     paint()}
@@ -549,14 +557,14 @@ async function addDua(){const n=$('newDua').value.trim();if(n&&await run(()=>db.
 
 /* whole class */
 let ck='Islamic Studies';
-function drawC(){const ks=kids();$('cform').innerHTML=`<fieldset><legend>Record</legend>${radios('what',['Islamic Studies','Dua','Topic'],ck,['Islamic Studies lesson','Dua','Topic progress'])}</fieldset>`+(ck=='Topic'?(tops().length?`<label><b>Topic</b><select id="c-top" name="top">${tops().map(t=>`<option value="${h(t.id)}">${h(t.k+': '+t.name)}</option>`).join('')}</select></label><fieldset><legend>Mark as</legend>${radios('ds',['Learning','Completed'],'Completed')}</fieldset>`:'<p class="hint" style="margin:0 0 16px">No topics yet. Open Overall progress, tap a student, then Islamic Studies to add some.</p>'):ck=='Dua'?`<label><b>Dua</b><select id="c-dua" name="dua">${duaList().map(([i,n])=>`<option value="${h(i)}">${h(n)}</option>`).join('')}</select></label><fieldset><legend>Mark as</legend>${radios('ds',['Learning','Memorised'],'Learning')}</fieldset>`:`<fieldset><legend>Subject</legend>${radios('csub',SUB,SUB[0])}</fieldset><label><b>Lesson covered</b><input id="c-n1" name="n1" maxlength="200"></label>`)+`<p class="err" id="cerr" role="alert" hidden></p><fieldset><legend>Students (tap to untick anyone absent)</legend><div class="pick">${ks.map(k=>`<label><input type="checkbox" id="c-${h(k.id)}" name="who" value="${h(k.id)}" checked><span>${h(k.name)}</span></label>`).join('')}</div></fieldset>`}
+function drawC(){const ks=kids();$('cform').innerHTML=`<fieldset><legend>Record</legend>${radios('what',['Islamic Studies','Dua','Topic'],ck,['Islamic Studies lesson','Dua','Topic progress'])}</fieldset>`+(ck=='Topic'?(tops().length?`<label><b>Topic</b>${topSel('c-top')}</label><fieldset><legend>Mark as</legend>${radios('ds',['Learning','Completed'],'Completed')}</fieldset>`:'<p class="hint" style="margin:0 0 16px">No topics yet. Open Overall progress, tap a student, then Islamic Studies to add some.</p>'):ck=='Dua'?`<label><b>Dua</b><select id="c-dua" name="dua">${duaList().map(([i,n])=>`<option value="${h(i)}">${h(n)}</option>`).join('')}</select></label><fieldset><legend>Mark as</legend>${radios('ds',['Learning','Memorised'],'Learning')}</fieldset>`:(tops().length?`<label><b>Topic</b>${topSel('c-les',tops()[0].id,true)}</label>`:'')+`<label id="c-oth" ${tops().length?'hidden':''}><b>Lesson covered</b><input id="c-n1" name="n1" maxlength="200"></label>`)+`<p class="err" id="cerr" role="alert" hidden></p><fieldset><legend>Students (tap to untick anyone absent)</legend><div class="pick">${ks.map(k=>`<label><input type="checkbox" id="c-${h(k.id)}" name="who" value="${h(k.id)}" checked><span>${h(k.name)}</span></label>`).join('')}</div></fieldset>`}
 $('whole').onclick=()=>{drawC();$('cls').showModal()};$('clsX').onclick=()=>$('cls').close();
-$('cform').onchange=e=>{if(e.target.name=='what'){ck=e.target.value;drawC()}};$('cform').onsubmit=e=>{e.preventDefault();$('csave').click()};
+$('cform').onchange=e=>{if(e.target.name=='what'){ck=e.target.value;drawC()}else if(e.target.id=='c-les')$('c-oth').hidden=!!e.target.value};$('cform').onsubmit=e=>{e.preventDefault();$('csave').click()};
 $('csave').onclick=async()=>{const f=new FormData($('cform')),who=f.getAll('who'),bad=t=>{$('cerr').textContent=t;$('cerr').hidden=false;$('cerr').scrollIntoView({block:'center'})};
-  if(!who.length)return bad('Tick at least one student.');const n1=(f.get('n1')||'').trim();if(ck=='Topic'&&!f.get('top'))return bad('Add a topic first.');if(ck=='Islamic Studies'&&!n1)return bad('Write the lesson covered.');$('cerr').hidden=true;
+  if(!who.length)return bad('Tick at least one student.');const lt=ck=='Islamic Studies'&&tops().find(t=>t.id==f.get('top')),n1=lt?lt.name:(f.get('n1')||'').trim();if(ck=='Topic'&&!f.get('top'))return bad('Add a topic first.');if(ck=='Islamic Studies'&&!n1)return bad('Write the lesson covered.');$('cerr').hidden=true;
   let n=0;const ok=await run(async()=>{for(const sid of who){
     const id=nid(),go=()=>ck=='Topic'?db.doc('students/'+sid).update({ov:{d:iso(),t:{[f.get('top')]:f.get('ds')=='Completed'?2:1}}}):ck=='Dua'?db.doc('students/'+sid).update({duas:{[f.get('dua')]:{s:f.get('ds')=='Memorised'?2:1,d:iso()}}})
-      :store(sid,{a:'islamic',d:iso(),t:Date.now(),k:f.get('csub'),s:null,f:null,to:null,j:null,p:null,l:null,m:null,n1,r:null,n:null,id},null,Object.values(kid(sid).latest||{}).filter(Boolean));
+      :store(sid,{a:'islamic',d:iso(),t:Date.now(),k:lt?bookOf(lt):'Other',tp:lt?lt.id:null,s:null,f:null,to:null,j:null,p:null,l:null,m:null,n1,r:null,n:null,id},null,Object.values(kid(sid).latest||{}).filter(Boolean)).then(()=>lt&&!mark(kid(sid),'t',lt.id)?db.doc('students/'+sid).update({ov:{d:iso(),t:{[lt.id]:1}}}):0);
     try{await go()}catch(e){if(!['resource_exhausted','unavailable'].includes(e?.code))throw e;await new Promise(y=>setTimeout(y,3000));await go()}
     const box=$('c-'+sid);if(box)box.checked=false;$('csave').textContent=`Saving ${++n} of ${who.length}…`}});
   $('csave').textContent='Save for everyone ticked';
@@ -579,7 +587,7 @@ $('rf').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)ret
   catch(x){$('rerr').textContent=x===0||x instanceof SyntaxError?'That is not a Maktab tracker backup. Nothing was changed.':'The backup could not be loaded. Nothing was changed.';$('rerr').hidden=false}};
 const okE=e=>e===null||e&&typeof e=='object'&&/^\d{4}-\d\d-\d\d$/.test(e.d)&&['nazirah','hifdh','islamic'].includes(e.a)&&typeof e.k=='string'&&(e.s==null?e.a=='islamic'||e.k=='Qaidah'||e.k=='Manzil':Number.isInteger(e.s)&&e.s>0&&e.s<115);
 const obj=o=>o&&typeof o=='object'&&!Array.isArray(o);
-const good=d=>obj(d)&&Object.entries(d).every(([p,v])=>obj(v)&&/^(students|logs|duas|topics)\/[\w-]+$/.test(p)&&(p[0]=='t'?typeof v.name=='string'&&SUB.includes(v.k):p[0]=='s'?(v.ov==null||obj(v.ov))&&typeof v.name=='string'&&obj(v.latest)&&obj(v.duas)&&Object.values(v.latest).every(okE):p[0]=='d'?typeof v.name=='string':typeof v.sid=='string'&&obj(v.e)&&Object.values(v.e).every(okE)));
+const good=d=>obj(d)&&Object.entries(d).every(([p,v])=>obj(v)&&/^(students|logs|duas|topics)\/[\w-]+$/.test(p)&&(p[0]=='t'?typeof v.name=='string'&&Number.isFinite(v.t):p[0]=='s'?(v.ov==null||obj(v.ov))&&typeof v.name=='string'&&obj(v.latest)&&obj(v.duas)&&Object.values(v.latest).every(okE):p[0]=='d'?typeof v.name=='string':typeof v.sid=='string'&&obj(v.e)&&Object.values(v.e).every(okE)));
 
 /* Excel */
 const lib=()=>window.ExcelJS?Promise.resolve(window.ExcelJS):Promise.reject(Error('lib'));
@@ -603,7 +611,7 @@ async function book(X,logs,logo){
     ks.forEach((k,y)=>cols.forEach((_,i)=>{const s=val(k,i),x=w.getCell(y+2,i+2);x.font={name:'Calibri',size:11,bold:s==2,color:{argb:s==2?W:s?R:'FF8A8684'}};if(s)x.fill={type:'pattern',pattern:'solid',fgColor:{argb:s==2?R:'FFF8E9EC'}}}))};
   const sn=S.map(([n],i)=>(i+1)+'. '+n);
   grid('Nazirah by surah',sn,(k,i)=>mark(k,'n',i+1),OV.n,36);grid('Hifdh by surah',sn,(k,i)=>mark(k,'h',i+1),OV.h,36);
-  if(ts.length)grid('Islamic Studies by topic',ts.map(t=>t.k+': '+t.name),(k,i)=>mark(k,'t',ts[i].id),OV.t,64);
+  if(ts.length)grid('Islamic Studies by topic',ts.map(t=>bookOf(t)+': '+t.name),(k,i)=>mark(k,'t',ts[i].id),OV.t,64);
   const nm=i=>kid(i)?.name||'',by=a=>logs.filter(e=>e.a==a&&kid(e.sid)).sort((x,y)=>newer(x,y)?-1:1);
   const dd=k=>duaList().map(([i,n])=>({n,...(k.duas?.[i]||{})})).filter(x=>x.s==2&&x.d);
   const known=logs.filter(e=>kid(e.sid)),months=[...new Set([iso(),...known.map(e=>e.d),...ks.flatMap(k=>dd(k).map(x=>x.d))].map(d=>d.slice(0,7)))].sort().reverse();
@@ -614,7 +622,7 @@ async function book(X,logs,logo){
   const su=e=>e.s?S[e.s-1][0]:null;
   sheet('Nazirah',[['Date',13],['Student',26],['Reading',12],['Surah',20],['From ayah',11],['To ayah',11],['Juz',8],['Lesson',10],['Page',9],['Result',12],['Note',36]],by('nazirah').map(e=>[date(e.d),nm(e.sid),e.k=='Qaidah'?'Qa’idah':'Qur’an',su(e),e.f,e.to,e.j,e.l,e.p,e.r,e.n]));
   sheet('Hifdh',[['Date',13],['Student',26],['Type',12],['Surah',20],['From ayah',11],['To ayah',11],['Juz',8],['Amount',16],['Page',9],['Result',12],['Note',36]],by('hifdh').map(e=>[date(e.d),nm(e.sid),e.k,su(e),e.f,e.to,e.j,e.m,e.p,e.r,e.n]));
-  sheet('Islamic Studies',[['Date',13],['Student',26],['Subject',14],['Lesson covered',46],['Result',12],['Note',36]],by('islamic').map(e=>[date(e.d),nm(e.sid),e.k,e.n1,e.r,e.n]));
+  sheet('Islamic Studies',[['Date',13],['Student',26],['Book',14],['Lesson covered',46],['Result',12],['Note',36]],by('islamic').map(e=>[date(e.d),nm(e.sid),e.k,e.n1,e.r,e.n]));
   const d=sheet('Duas',[['Student',26],...duaList().map(([,n])=>[n,14])],ks.map(k=>[k.name,...duaList().map(([i])=>DS[k.duas?.[i]?.s||0])]),1,1);d.getRow(1).height=48;
   ks.forEach((k,r)=>duaList().forEach(([i],c)=>{const s=k.duas?.[i]?.s||0,x=d.getCell(r+2,c+2);x.font={name:'Calibri',size:11,bold:s==2,color:{argb:s==2?W:s?R:'FF8A8684'}};if(s)x.fill={type:'pattern',pattern:'solid',fgColor:{argb:s==2?R:'FFF8E9EC'}}}));
   return wb.xlsx.writeBuffer()}
@@ -634,7 +642,7 @@ const slow=0;
   db.collection('students').limit(1000).onSnapshot(s=>{all=s.docs.map(d=>({...d.data(),id:d.id})).sort(ord);if(!s.metadata.fromCache){live=true;clearTimeout(slow)}draw();
     if(!dq&&$('kid').open&&tab=='duas'&&kid(cur)&&document.activeElement?.id!='newDua'){const f=document.activeElement?.id;drawDuas();if(f)$(f)?.focus({preventScroll:true})}
     if($('man').open&&document.activeElement?.tagName!='INPUT')drawM();else if($('man').open&&document.activeElement.id=='addN')drawM();},dead);
-  db.collection('topics').limit(1000).onSnapshot(s=>{topics=s.docs.map(d=>({...d.data(),id:d.id})).filter(t=>SUB.includes(t.k)).sort((a,b)=>SUB.indexOf(a.k)-SUB.indexOf(b.k)||a.t-b.t);draw();if($('ov').open&&ot=='t'&&!['tN','INPUT'].includes(document.activeElement?.id||document.activeElement?.tagName))drawOv(true)},dead);
+  db.collection('topics').limit(1000).onSnapshot(s=>{topics=s.docs.map(d=>({...d.data(),id:d.id})).filter(t=>typeof t.name=='string').sort(byBook);draw();if($('ov').open&&ot=='t'&&!['tN','INPUT'].includes(document.activeElement?.id||document.activeElement?.tagName))drawOv(true)},dead);
   db.collection('duas').limit(500).onSnapshot(s=>{extra=s.docs.map(d=>({...d.data(),id:d.id})).sort((a,b)=>a.t-b.t).map(d=>[d.id,d.name]);draw();if($('kid').open&&tab=='duas')drawDuas()},dead);
 })();
 }
